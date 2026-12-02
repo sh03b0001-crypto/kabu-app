@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>株配当・銘柄分析ナビ（スプレッドシート同期版）</title>
+  <title>株配当・銘柄分析ナビ（PWA対応版）</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,9 +11,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
 
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="">
-  <link id="faviconIcon" rel="icon" type="image/png" href="">
-  <link id="webManifest" rel="manifest" href="">
+  <link rel="manifest" href="./manifest.json">
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="./icon-192.png">
+  <link id="faviconIcon" rel="icon" type="image/png" href="./icon-192.png">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +70,7 @@
             <button type="button" id="installGuideBtn"
               class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-300 border border-emerald-500/30 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition shadow-sm cursor-pointer">
               <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
-              <span id="installBtnText" class="hidden sm:inline">ホーム画面に追加</span>
+              <span id="installBtnText" class="hidden sm:inline">アプリ化</span>
             </button>
           </div>
         </div>
@@ -490,7 +490,7 @@
 
   <footer class="bg-white border-t border-slate-200 mt-10 pt-6 safe-bottom">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <p>© 2026 株配当・銘柄分析ナビ（スプレッドシート同期版）</p>
+      <p>© 2026 株配当・銘柄分析ナビ（PWA・スプレッドシート同期版）</p>
       <p class="text-center sm:text-right">※表示内容は参考情報です。最終的な投資判断はご自身の責任で行ってください。</p>
     </div>
   </footer>
@@ -557,27 +557,56 @@
     </div>
   </div>
 
-  <!-- ホーム画面追加モーダル -->
+  <!-- アプリ化・アイコン書き出しモーダル -->
   <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-navy-900 text-white p-5 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <img id="modalAppIconPreview" src="" alt="アイコン" class="w-12 h-12 rounded-2xl border border-emerald-400/40 bg-navy-950">
           <div>
-            <span class="text-[11px] font-semibold text-emerald-400 uppercase">PWA / ホーム画面アプリ化</span>
-            <h3 class="text-base font-bold">スマホのトップ画面に追加</h3>
+            <span class="text-[11px] font-semibold text-emerald-400 uppercase">PWA / Android正式アプリ化</span>
+            <h3 class="text-base font-bold">スマホにアプリをインストール</h3>
           </div>
         </div>
         <button type="button" id="closeInstallTopBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/80"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-5 space-y-4 text-sm text-slate-700">
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
-          <div class="font-bold text-slate-900 text-xs sm:text-sm">iPhone（Safari）</div>
-          <p class="text-xs text-slate-600">Safariで開き、画面下の「共有（□↑）」→「ホーム画面に追加」→「追加」をタップします。</p>
-        </div>
+      <div class="p-5 space-y-4 text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+        <!-- ブラウザが正式インストール可能と判断した場合に自動表示 -->
+        <button type="button" id="pwaNativeInstallBtn"
+          class="hidden w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm px-4 py-3 rounded-2xl transition flex items-center justify-center gap-2 shadow-md cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>この端末にアプリをインストール</span>
+        </button>
+
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
           <div class="font-bold text-slate-900 text-xs sm:text-sm">Android（Chrome）</div>
-          <p class="text-xs text-slate-600">Chromeで開き、右上の「︙」→「ホーム画面に追加」をタップします。</p>
+          <p class="text-xs text-slate-600 leading-relaxed">Chrome右上の「︙」→「ホーム画面に追加」→「インストール」（または「アプリをインストール」）をタップすると、アプリ一覧にも登録されます。</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-1.5">
+          <div class="font-bold text-slate-900 text-xs sm:text-sm">iPhone（Safari）</div>
+          <p class="text-xs text-slate-600 leading-relaxed">Safari画面下の「共有（□↑）」→「ホーム画面に追加」→「追加」をタップします。</p>
+        </div>
+
+        <!-- GitHubアップロード用のPNGアイコン書き出しツール -->
+        <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 space-y-2.5">
+          <div class="font-bold text-emerald-950 text-xs flex items-center gap-1.5">
+            <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+            <span>GitHubアップロード用アイコン（初回のみ）</span>
+          </div>
+          <p class="text-[11px] text-emerald-900/80 leading-relaxed">
+            下の2枚のPNG画像を保存し、GitHubの「Add file → Upload files」からリポジトリ直下へアップロードするとAndroid正式インストールが有効になります。
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="downloadIcon192Btn"
+              class="bg-white hover:bg-emerald-100 active:scale-95 text-emerald-900 border border-emerald-300 font-semibold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+              icon-192.png を保存
+            </button>
+            <button type="button" id="downloadIcon512Btn"
+              class="bg-white hover:bg-emerald-100 active:scale-95 text-emerald-900 border border-emerald-300 font-semibold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+              icon-512.png を保存
+            </button>
+          </div>
         </div>
       </div>
       <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
@@ -591,6 +620,33 @@
     const STORAGE_KEY_GEMINI_KEY = "kabu_gemini_api_key";
     const STORAGE_KEY_WATCHLIST = "kabu_watchlist_v1";
     const STORAGE_KEY_SHEET_URL = "kabu_watchlist_sheet_url";
+
+    let deferredInstallPrompt = null;
+
+    // Service Worker 登録（正式PWA / Androidアプリ一覧対応）
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function (err) {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const nativeBtn = document.getElementById("pwaNativeInstallBtn");
+      if (nativeBtn) nativeBtn.classList.remove("hidden");
+      const headerText = document.getElementById("installBtnText");
+      if (headerText) headerText.textContent = "アプリをインストール";
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      const nativeBtn = document.getElementById("pwaNativeInstallBtn");
+      if (nativeBtn) nativeBtn.classList.add("hidden");
+      showAlert("info", "「株配当ナビ」をアプリとしてインストールしました！Androidのアプリ一覧から起動できます。");
+    });
 
     function safeGetStorage(key) {
       try { return (localStorage.getItem(key) || "").trim(); } catch (e) { return ""; }
@@ -661,7 +717,7 @@
         badge.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5 animate-spin"></i><span>' + escapeHtml(text || "シート同期中...") + '</span>';
       } else if (state === "error") {
         badge.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
-        badge.innerHTML = '<i data-lucide="cloud-off" class="w-3.5 h-3.5"></i><span>' + escapeHtml(text || "同期未対応（GAS再デプロイ要）") + '</span>';
+        badge.innerHTML = '<i data-lucide="cloud-off" class="w-3.5 h-3.5"></i><span>' + escapeHtml(text || "同期エラー") + '</span>';
       } else {
         badge.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
         badge.innerHTML = '<i data-lucide="cloud" class="w-3.5 h-3.5"></i><span>' + escapeHtml(text || "ローカル保存") + '</span>';
@@ -679,7 +735,7 @@
       const data = await res.json();
       if (data.status === "error") throw new Error(data.message || "スプレッドシート読込エラー");
       if (!Array.isArray(data.watchlist)) {
-        throw new Error("GAS側がスプレッドシート同期版に更新されていません。コード.gsを更新して新バージョンでデプロイしてください。");
+        throw new Error("GAS側がスプレッドシート同期版に更新されていません。");
       }
       if (data.sheetUrl) safeSetStorage(STORAGE_KEY_SHEET_URL, data.sheetUrl);
       return data;
@@ -690,7 +746,6 @@
       if (!gasUrl) return null;
       setCloudSyncStatus("syncing", "シートへ保存中...");
       try {
-        // GASのCORSプリフライト回避のため text/plain で送信
         const res = await fetch(gasUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -726,7 +781,6 @@
         const cloudList = data.watchlist || [];
         const localList = loadWatchlist();
 
-        // 初回移行：シートが空でローカルに銘柄がある場合は自動でアップロード
         if (cloudList.length === 0 && localList.length > 0) {
           const uploaded = await postWatchlistToCloud({ action: "syncAll", watchlist: localList });
           if (uploaded && !silent) {
@@ -744,7 +798,7 @@
         }
         return data;
       } catch (err) {
-        setCloudSyncStatus("error", "同期エラー（GAS要更新）");
+        setCloudSyncStatus("error", "同期エラー");
         if (!silent) {
           showAlert("warn", "スプレッドシート同期エラー: " + err.message);
         }
@@ -1044,6 +1098,58 @@
     }
 
     // ==========================================
+    // アイコン生成・ダウンロード（Android Maskable安全域対応）
+    // ==========================================
+    function generateAppIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const bg = ctx.createLinearGradient(0, 0, size, size);
+      bg.addColorStop(0, "#1e293b");
+      bg.addColorStop(1, "#090d16");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+
+      // Android丸型マスクでも切れない中央セーフゾーン内に配置
+      ctx.fillStyle = "#10b981";
+      ctx.fillRect(size * 0.24, size * 0.54, size * 0.13, size * 0.20);
+      ctx.fillRect(size * 0.43, size * 0.42, size * 0.13, size * 0.32);
+      ctx.fillRect(size * 0.62, size * 0.28, size * 0.13, size * 0.46);
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(size * 0.66, size * 0.66, size * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold " + Math.round(size * 0.16) + "px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("¥", size * 0.66, size * 0.67);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function downloadGeneratedIcon(size, filename) {
+      const dataUrl = generateAppIconDataUrl(size);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function setupPwaAssets() {
+      try {
+        const preview = generateAppIconDataUrl(192);
+        const prevEl = document.getElementById("modalAppIconPreview");
+        if (prevEl) prevEl.src = preview;
+      } catch (e) {}
+    }
+
+    // ==========================================
     // 共通ユーティリティ・株価＆AI分析処理
     // ==========================================
     function getFiscalContext() {
@@ -1059,55 +1165,6 @@
         startMarchYear: startMarchYear,
         marchRangeText: startMarchYear + "/3 〜 " + latestMarchForecastYear + "/3(予)"
       };
-    }
-
-    function generateAppIconDataUrl(size) {
-      const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
-      const bg = ctx.createLinearGradient(0, 0, size, size);
-      bg.addColorStop(0, "#1e293b");
-      bg.addColorStop(1, "#090d16");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = "#10b981";
-      ctx.fillRect(size * 0.22, size * 0.56, size * 0.14, size * 0.24);
-      ctx.fillRect(size * 0.43, size * 0.42, size * 0.14, size * 0.38);
-      ctx.fillRect(size * 0.64, size * 0.26, size * 0.14, size * 0.54);
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(size * 0.72, size * 0.72, size * 0.16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold " + Math.round(size * 0.19) + "px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("¥", size * 0.72, size * 0.73);
-      return canvas.toDataURL("image/png");
-    }
-
-    function setupPwaAssets() {
-      try {
-        const icon180 = generateAppIconDataUrl(180);
-        const touchEl = document.getElementById("appleTouchIcon");
-        const favEl = document.getElementById("faviconIcon");
-        const prevEl = document.getElementById("modalAppIconPreview");
-        if (touchEl) touchEl.href = icon180;
-        if (favEl) favEl.href = icon180;
-        if (prevEl) prevEl.src = icon180;
-        const manifestBlob = new Blob([JSON.stringify({
-          name: "株配当・銘柄分析ナビ",
-          short_name: "株配当ナビ",
-          start_url: window.location.href,
-          display: "standalone",
-          background_color: "#0f172a",
-          theme_color: "#0f172a",
-          icons: [{ src: icon180, sizes: "180x180", type: "image/png" }]
-        })], { type: "application/manifest+json" });
-        const manEl = document.getElementById("webManifest");
-        if (manEl) manEl.href = URL.createObjectURL(manifestBlob);
-      } catch (e) {}
     }
 
     const PRESET_STOCKS = {
@@ -1886,7 +1943,7 @@
           if (syncRes && syncRes.sheetUrl) {
             syncNote = " / スプレッドシート同期OK（登録数: " + (syncRes.watchlist ? syncRes.watchlist.length : 0) + "件）";
           } else {
-            syncNote = " / ※スプレッドシート同期を使うにはコード.gsを最新版で再デプロイしてください";
+            syncNote = " / ※シート同期未完了";
           }
         } catch (sErr) {
           syncNote = " / ※シート同期未完了";
@@ -2021,6 +2078,21 @@
       document.getElementById("installGuideBtn")?.addEventListener("click", openInstallModal);
       document.getElementById("closeInstallTopBtn")?.addEventListener("click", closeInstallModal);
       document.getElementById("closeInstallBottomBtn")?.addEventListener("click", closeInstallModal);
+
+      document.getElementById("downloadIcon192Btn")?.addEventListener("click", function () {
+        downloadGeneratedIcon(192, "icon-192.png");
+      });
+      document.getElementById("downloadIcon512Btn")?.addEventListener("click", function () {
+        downloadGeneratedIcon(512, "icon-512.png");
+      });
+      document.getElementById("pwaNativeInstallBtn")?.addEventListener("click", async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("pwaNativeInstallBtn")?.classList.add("hidden");
+        closeInstallModal();
+      });
 
       document.getElementById("closeAlertBtn")?.addEventListener("click", hideAlert);
       document.getElementById("refreshLiveBtn")?.addEventListener("click", function () { refreshCurrentStockLive(false); });
