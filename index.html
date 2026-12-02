@@ -78,7 +78,7 @@
         <form id="searchForm" class="flex-1 max-w-2xl">
           <div class="relative flex items-center">
             <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none"></i>
-            <input type="text" id="searchInput" placeholder="証券コード（例: 8593, 2914, AAPL）または企業名..."
+            <input type="text" id="searchInput" placeholder="証券コード（例: 8593, 9432, 2914, AAPL）または企業名..."
               class="w-full bg-slate-800/90 text-white placeholder-slate-400 border border-slate-700 rounded-xl pl-11 pr-24 sm:pr-28 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
             <button type="submit" id="searchBtn"
               class="absolute right-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm">
@@ -108,7 +108,7 @@
         <div>
           <h2 class="text-sm sm:text-base font-bold">GAS URL・Gemini APIキーを設定してください</h2>
           <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-            GAS URLで最新株価、Gemini APIキーで全銘柄の10年配当推移・累進配当/DOE・銘柄分析が有効になります。
+            GAS URLで最新株価・PER・予想配当、Gemini APIキーで全銘柄の10年配当推移・累進配当/DOE・銘柄分析が有効になります。
           </p>
         </div>
       </div>
@@ -133,7 +133,7 @@
       </div>
       <div class="space-y-1">
         <h2 class="text-base sm:text-lg font-bold text-slate-900" id="loadingTitle">最新データを取得中...</h2>
-        <p class="text-xs sm:text-sm text-slate-500">GASリアルタイム株価とGemini AIによる配当・銘柄分析を取得しています（約5〜10秒）</p>
+        <p class="text-xs sm:text-sm text-slate-500">GASの最新指標（株価・PER・今期予想配当）を取得し、Geminiで10年配当推移と銘柄分析を作成しています</p>
       </div>
     </div>
 
@@ -153,6 +153,8 @@
             </div>
             <h2 id="stockName" class="text-xl sm:text-3xl font-bold text-slate-900 tracking-tight">三菱HCキャピタル</h2>
             <p id="stockSummary" class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed"></p>
+            <!-- 公式一次情報リンク -->
+            <div id="externalLinks" class="mt-3 flex flex-wrap gap-2"></div>
           </div>
 
           <div class="flex flex-col md:items-end justify-between gap-2 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200/80 shrink-0">
@@ -263,7 +265,7 @@
             <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-600"></i> 過去10年の1株当たり年間配当推移
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">株式分割調整後の年間配当実績および会社予想（円/ドル）</p>
+            <p class="text-xs text-slate-500 mt-0.5">株式分割調整後の年間配当実績および最新の会社予想（円/ドル）</p>
           </div>
           <span id="consecutiveStreakBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
         </div>
@@ -404,7 +406,7 @@
         <div class="space-y-2">
           <label for="gasUrlInput" class="block font-bold text-slate-900 flex items-center justify-between">
             <span>① Google Apps Script（GAS）ウェブアプリURL</span>
-            <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">リアルタイム株価</span>
+            <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">株価・PER・配当</span>
           </label>
           <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
             class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -492,6 +494,22 @@
     function getSavedGasUrl() { return safeGetStorage(STORAGE_KEY_GAS_URL); }
     function getSavedGeminiKey() { return safeGetStorage(STORAGE_KEY_GEMINI_KEY); }
 
+    // 今日の日付から最新の決算予想期を自動算出（例: 2026年12月なら3月決算は 2027/3(予)）
+    function getFiscalContext() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const latestMarchForecastYear = m >= 4 ? y + 1 : y;
+      const startMarchYear = latestMarchForecastYear - 9;
+      return {
+        todayStr: y + "年" + m + "月" + d + "日",
+        latestMarchForecastYear: latestMarchForecastYear,
+        startMarchYear: startMarchYear,
+        marchRangeText: startMarchYear + "/3 〜 " + latestMarchForecastYear + "/3(予)"
+      };
+    }
+
     function generateAppIconDataUrl(size) {
       const canvas = document.createElement("canvas");
       canvas.width = size;
@@ -545,26 +563,26 @@
       "8593": {
         code: "8593", name: "三菱HCキャピタル", market: "東証プライム", sector: "その他金融業",
         summary: "三菱UFJフィナンシャル・グループと三菱商事系の総合リース大手。国内屈指の連続増配を誇る高配当インカム銘柄。",
-        dataDate: "基準値", currency: "円", price: 1068.0, priceChange: "+12.5円 (+1.18%)", isPriceUp: true,
-        minInvestmentNote: "単元株数: 100株（最低投資金額 約106,800円）",
-        per: 10.4, perValuation: "割安水準", perSubNote: "PBR目安: 約0.88倍 / 財務安定性と収益基盤に定評",
-        dividendYield: 3.93, dividendRank: "高配当水準", annualDividend: 42.0,
+        dataDate: "基準値", currency: "円", price: 1280.0, priceChange: "+0.0円 (+0.00%)", isPriceUp: true,
+        minInvestmentNote: "単元株数: 100株",
+        per: 11.5, perValuation: "割安水準", perSubNote: "最新値はGASから自動反映",
+        dividendYield: 3.52, dividendRank: "高配当水準", annualDividend: 45.0,
         progressiveDividend: {
           status: "採用（連続増配継続）", badgeType: "emerald",
-          description: "減配せず配当を維持または増配する実質的な累進配当スタンスを貫いており、26期以上連続増配を達成中。",
+          description: "減配せず配当を維持または増配する実質的な累進配当スタンスを貫いており、27期以上連続増配を継続中。",
           metric: "連続増配継続・配当性向40%目安"
         },
         doePolicy: {
           status: "非採用（配当性向基準）", badgeType: "slate",
-          description: "公式の株主還元指標としてはDOEではなく「配当性向40%程度」を採用しています（実績DOEは約3.5%前後）。",
-          target: "配当性向 40%目安（実績DOE 約3.5%）"
+          description: "公式の株主還元指標としてはDOEではなく「配当性向40%程度」を採用しています。",
+          target: "配当性向 40%目安"
         },
-        streakBadgeText: "連続増配継続中（10年で配当2倍超）",
+        streakBadgeText: "連続増配継続中（27期連続予定）",
         dividendHistory: [
-          { year: "2017/3", amount: 13.0 }, { year: "2018/3", amount: 18.0 }, { year: "2019/3", amount: 21.5 },
-          { year: "2020/3", amount: 25.0 }, { year: "2021/3", amount: 25.5 }, { year: "2022/3", amount: 28.0 },
-          { year: "2023/3", amount: 33.0 }, { year: "2024/3", amount: 37.0 }, { year: "2025/3", amount: 40.0 },
-          { year: "2026/3(予)", amount: 42.0 }
+          { year: "2018/3", amount: 18.0 }, { year: "2019/3", amount: 21.5 }, { year: "2020/3", amount: 25.0 },
+          { year: "2021/3", amount: 25.5 }, { year: "2022/3", amount: 28.0 }, { year: "2023/3", amount: 33.0 },
+          { year: "2024/3", amount: 37.0 }, { year: "2025/3", amount: 40.0 }, { year: "2026/3", amount: 45.0 },
+          { year: "2027/3(予)", amount: 45.0 }
         ],
         analysis: {
           strengths: [
@@ -581,199 +599,43 @@
           catalysts: "中期経営計画におけるアセット入替（ROA向上）の進捗と、さらなる資本効率改善策・増配ペースの加速が注目されます。"
         }
       },
-      "8306": {
-        code: "8306", name: "三菱UFJフィナンシャル・グループ", market: "東証プライム", sector: "銀行業",
-        summary: "日本最大の総合金融グループ。日銀の金利正常化メリットと積極的な累進配当・自社株買いで高い株主還元を実現。",
-        dataDate: "基準値", currency: "円", price: 1845.0, priceChange: "+28.5円 (+1.57%)", isPriceUp: true,
-        minInvestmentNote: "単元株数: 100株（最低投資金額 約184,500円）",
-        per: 12.1, perValuation: "適正〜やや割安", perSubNote: "PBR目安: 約1.05倍 / ROE目標引き上げで評価向上",
-        dividendYield: 3.25, dividendRank: "好配当・総還元重視", annualDividend: 60.0,
-        progressiveDividend: {
-          status: "採用（公式宣言）", badgeType: "emerald",
-          description: "中期経営計画において「累進配当」を明確に掲げており、減配せず利益成長を通じた1株当たり配当金の安定的増加を基本方針としています。",
-          metric: "累進配当宣言・配当性向40%程度"
-        },
-        doePolicy: {
-          status: "非採用（ROE・配当性向基準）", badgeType: "slate",
-          description: "株主還元指標としてはDOEではなく「配当性向40%程度」と「機動的な自己株式取得」を組み合わせています。",
-          target: "配当性向 40%程度 ＋ 自社株買い"
-        },
-        streakBadgeText: "累進配当採用（10年で配当3倍超）",
-        dividendHistory: [
-          { year: "2017/3", amount: 18.0 }, { year: "2018/3", amount: 19.0 }, { year: "2019/3", amount: 22.0 },
-          { year: "2020/3", amount: 25.0 }, { year: "2021/3", amount: 25.0 }, { year: "2022/3", amount: 28.0 },
-          { year: "2023/3", amount: 32.0 }, { year: "2024/3", amount: 41.0 }, { year: "2025/3", amount: 50.0 },
-          { year: "2026/3(予)", amount: 60.0 }
-        ],
-        analysis: {
-          strengths: [
-            "国内金利上昇（利ざや改善）の恩恵を最も大きく受けるメガバンク筆頭の収益力。",
-            "累進配当の公式採用に加え、年間数千億円規模の自社株買いによる強力な総還元性向。",
-            "米モルガン・スタンレーとの戦略的提携やアジア商業銀行網によるグローバル収益基盤。"
-          ],
-          dividendSustainability: "国内資金利益の拡大と政策保有株の売却益を原資に利益水準が一段切り上がっており、累進配当の信頼性は極めて高いです。",
-          risks: [
-            "国内外の景気後退に伴う与信関係費用（不良債権処理コスト）の増加。",
-            "米国金利低下局面における海外貸出利ざやの縮小および円高影響。",
-            "保有する内外債券の評価損益変動リスク。"
-          ],
-          catalysts: "日銀の追加利上げペースと、政策保有株式の削減加速に伴う追加の自社株買い・上方修正発表。"
-        }
-      },
-      "8058": {
-        code: "8058", name: "三菱商事", market: "東証プライム", sector: "卸売業",
-        summary: "総合商社最大手級。累進配当のパイオニア的存在であり、資源・非資源のバランス経営と大規模な総還元が魅力。",
-        dataDate: "基準値", currency: "円", price: 2680.0, priceChange: "-15.0円 (-0.56%)", isPriceUp: false,
-        minInvestmentNote: "単元株数: 100株（最低投資金額 約268,000円）",
-        per: 11.5, perValuation: "適正水準", perSubNote: "1:3株式分割調整済",
-        dividendYield: 3.73, dividendRank: "高配当・累進配当", annualDividend: 100.0,
-        progressiveDividend: {
-          status: "採用（公式宣言）", badgeType: "emerald",
-          description: "2016年度に日本企業でいち早く「累進配当」を宣言。経済環境の変動に関わらず減配せず、持続的な利益成長に合わせて増配を続ける方針です。",
-          metric: "累進配当政策（2016年度より継続）"
-        },
-        doePolicy: {
-          status: "非採用（総還元性向基準）", badgeType: "slate",
-          description: "DOEは採用しておらず、営業キャッシュフローの配分枠組みの中で「累進配当」と「機動的な自己株式取得」を基準としています。",
-          target: "累進配当 ＋ 機動的な自社株買い"
-        },
-        streakBadgeText: "累進配当宣言銘柄",
-        dividendHistory: [
-          { year: "2017/3", amount: 26.7 }, { year: "2018/3", amount: 36.7 }, { year: "2019/3", amount: 41.7 },
-          { year: "2020/3", amount: 44.0 }, { year: "2021/3", amount: 44.7 }, { year: "2022/3", amount: 50.0 },
-          { year: "2023/3", amount: 60.0 }, { year: "2024/3", amount: 70.0 }, { year: "2025/3", amount: 100.0 },
-          { year: "2026/3(予)", amount: 100.0 }
-        ],
-        analysis: {
-          strengths: [
-            "日本の累進配当を牽引した実績と、株主還元に対する圧倒的な信頼感。",
-            "原料炭・銅・LNGなどの優良資源権益と、食品・小売・インフラなど非資源分野の強固な収益基盤。",
-            "バークシャー・ハサウェイの長期保有による国際的な信用力。"
-          ],
-          dividendSustainability: "基礎的な営業キャッシュフロー創出力が高く、資源価格が一定程度調整しても現行配当水準を維持できる財務体質を備えています。",
-          risks: [
-            "原料炭・銅・原油などの国際商品市況の下落による資源セグメント減益リスク。",
-            "世界経済の減速や中国経済の停滞によるトレード・事業投資先への影響。",
-            "為替相場（円高ドル安）による外貨建て利益の目減り。"
-          ],
-          catalysts: "次世代エネルギー・DX関連投資の収益化と、余剰キャッシュフローを活用した大規模自社株買いの追加発表。"
-        }
-      },
-      "7203": {
-        code: "7203", name: "トヨタ自動車", market: "東証プライム", sector: "輸送用機器",
-        summary: "世界販売台数トップの自動車メーカー。ハイブリッド車の圧倒的競争力と潤沢なキャッシュフローで増配を継続。",
-        dataDate: "基準値", currency: "円", price: 2790.0, priceChange: "+42.0円 (+1.53%)", isPriceUp: true,
-        minInvestmentNote: "単元株数: 100株（最低投資金額 約279,000円）",
-        per: 9.8, perValuation: "割安水準", perSubNote: "1:5株式分割調整済",
-        dividendYield: 3.23, dividendRank: "安定増配・好配当", annualDividend: 90.0,
-        progressiveDividend: {
-          status: "実質累進・安定増配方針", badgeType: "emerald",
-          description: "「累進配当」の公式宣言ではないものの、「安定的・継続的に増配を行う」方針を掲げ、コロナ禍でも減配せず増配を続けています。",
-          metric: "安定的・継続的な増配 ＋ 自社株買い"
-        },
-        doePolicy: {
-          status: "非採用（安定増配・総還元重視）", badgeType: "slate",
-          description: "DOEは採用していません。成長投資への資金配分を最優先しつつ、1株当たり配当金の継続的な引き上げと自社株買いを実施しています。",
-          target: "安定増配 ＋ 機動的な自社株買い"
-        },
-        streakBadgeText: "10年以上減配なし",
-        dividendHistory: [
-          { year: "2017/3", amount: 42.0 }, { year: "2018/3", amount: 44.0 }, { year: "2019/3", amount: 44.0 },
-          { year: "2020/3", amount: 45.0 }, { year: "2021/3", amount: 48.0 }, { year: "2022/3", amount: 52.0 },
-          { year: "2023/3", amount: 60.0 }, { year: "2024/3", amount: 75.0 }, { year: "2025/3", amount: 90.0 },
-          { year: "2026/3(予)", amount: 90.0 }
-        ],
-        analysis: {
-          strengths: [
-            "世界的なHV（ハイブリッド車）需要の拡大を背景とした圧倒的な収益力と高い営業利益率。",
-            "マルチパスウェイ戦略によるEV・HV・FCVの柔軟なラインナップ対応力。",
-            "保有車両バリューチェーンからのアフターサービス・金融収益の拡大。"
-          ],
-          dividendSustainability: "年間数兆円規模の営業利益と強固な手元流動性を誇り、配当支払いの安定性は日本企業の中で最高水準です。",
-          risks: [
-            "急激な円高進行による輸出採算および海外利益の換算額減少。",
-            "北米・中国市場における価格競争の激化やインセンティブ増加。",
-            "通商政策（関税）変更やサプライチェーン混乱リスク。"
-          ],
-          catalysts: "次世代電池や車載OS「Arene」の展開進捗、持ち合い解消に伴う大規模自社株買いの継続。"
-        }
-      },
       "9432": {
-        code: "9432", name: "日本電信電話（NTT）", market: "東証プライム", sector: "情報・通信業",
-        summary: "国内通信最大手。1:25株式分割により少額から投資可能。14期以上連続増配を続けるディフェンシブ高配当株。",
-        dataDate: "基準値", currency: "円", price: 156.5, priceChange: "+0.8円 (+0.51%)", isPriceUp: true,
-        minInvestmentNote: "単元株数: 100株（最低投資金額 約15,650円）",
-        per: 11.8, perValuation: "適正水準", perSubNote: "1:25株式分割調整済",
-        dividendYield: 3.32, dividendRank: "連続増配・少額投資可", annualDividend: 5.2,
+        code: "9432", name: "NTT（日本電信電話）", market: "東証プライム", sector: "情報・通信業",
+        summary: "国内通信最大手。1:25株式分割により1万円台から投資可能。16期連続増配を予定するディフェンシブ高配当株。",
+        dataDate: "基準値", currency: "円", price: 167.8, priceChange: "-1.5円 (-0.89%)", isPriceUp: false,
+        minInvestmentNote: "単元株数: 100株（最低投資金額 約16,780円）",
+        per: 13.8, perValuation: "適正水準", perSubNote: "1:25株式分割調整済",
+        dividendYield: 3.22, dividendRank: "連続増配・少額投資可", annualDividend: 5.4,
         progressiveDividend: {
-          status: "実質累進・連続増配方針", badgeType: "emerald",
-          description: "「継続的な増配の実施」を株主還元の基本方針として掲げており、通信インフラの安定収益を背景に減配リスクが極めて低い銘柄です。",
-          metric: "連続増配中（継続的増配方針）"
+          status: "実質累進・16期連続増配予定", badgeType: "emerald",
+          description: "「継続的な増配の実施」を株主還元の基本方針として掲げており、2012/3期から連続増配を継続中です。",
+          metric: "16期連続増配予定（継続的増配方針）"
         },
         doePolicy: {
           status: "非採用（継続増配＋自社株買い）", badgeType: "slate",
           description: "DOE目標は採用していませんが、EPS成長に連動した継続的な増配と機動的な自己株式取得を両輪としています。",
           target: "継続増配 ＋ 機動的な自社株買い"
         },
-        streakBadgeText: "連続増配継続中（10年で配当2倍超）",
+        streakBadgeText: "16期連続増配予定（2027/3期 5.4円予想）",
         dividendHistory: [
-          { year: "2017/3", amount: 2.4 }, { year: "2018/3", amount: 3.0 }, { year: "2019/3", amount: 3.4 },
-          { year: "2020/3", amount: 3.8 }, { year: "2021/3", amount: 4.2 }, { year: "2022/3", amount: 4.6 },
-          { year: "2023/3", amount: 4.8 }, { year: "2024/3", amount: 5.0 }, { year: "2025/3", amount: 5.2 },
-          { year: "2026/3(予)", amount: 5.2 }
+          { year: "2018/3", amount: 3.0 }, { year: "2019/3", amount: 3.4 }, { year: "2020/3", amount: 3.8 },
+          { year: "2021/3", amount: 4.2 }, { year: "2022/3", amount: 4.6 }, { year: "2023/3", amount: 4.8 },
+          { year: "2024/3", amount: 5.1 }, { year: "2025/3", amount: 5.2 }, { year: "2026/3", amount: 5.3 },
+          { year: "2027/3(予)", amount: 5.4 }
         ],
         analysis: {
           strengths: [
             "景気変動の影響を受けにくい通信インフラ事業と法人向けICT・データセンター事業の安定収益。",
-            "約1.5万円台から単元株を購入でき、新NISAでの積立・配当再投資がしやすい設計。",
+            "約1.6万円台から単元株を購入でき、新NISAでの積立・配当再投資がしやすい設計。",
             "次世代通信基盤「IOWN（アイオン）」による中長期的な成長ポテンシャル。"
           ],
-          dividendSustainability: "安定したフリーキャッシュフローが配当の裏付けとなっており、継続的な増配を続ける余力は十分にあります。",
+          dividendSustainability: "安定したフリーキャッシュフローが配当の裏付けとなっており、2027年3月期も年間5.4円への連続増配を予定しています。",
           risks: [
             "国内モバイル通信市場における競争激化とARPUの伸び悩み。",
             "データセンター投資への設備投資負担・金利上昇による支払利息増加。",
             "NTT法改正を巡る議論や規制環境の変化。"
           ],
           catalysts: "グローバルデータセンター事業の利益拡大と、IOWN関連技術の商用化進展。"
-        }
-      },
-      "AAPL": {
-        code: "AAPL", name: "Apple Inc.（アップル）", market: "NASDAQ（米国株）", sector: "テクノロジー",
-        summary: "iPhoneやMac、サービス事業を展開する世界最大のテック企業。12年以上連続増配と世界最大規模の自社株買いを実施。",
-        dataDate: "基準値", currency: "ドル", price: 234.50, priceChange: "+2.15ドル (+0.93%)", isPriceUp: true,
-        minInvestmentNote: "米国株は1株から購入可能",
-        per: 33.8, perValuation: "プレミアム水準", perSubNote: "高ROE・サービス部門の利益率拡大を織り込む",
-        dividendYield: 0.43, dividendRank: "連続増配・自社株買い重視", annualDividend: 1.00,
-        progressiveDividend: {
-          status: "実質累進・12年以上連続増配", badgeType: "emerald",
-          description: "2012年の復配以降、毎年欠かさず増配を継続中。巨額の自社株買いと合わせて1株配当も毎年着実に引き上げています。",
-          metric: "12年以上連続増配（毎年5月頃に増配発表）"
-        },
-        doePolicy: {
-          status: "非採用（ネットキャッシュゼロ方針）", badgeType: "slate",
-          description: "米国企業のためDOEは採用していません。ネットキャッシュ・ニュートラルを目標に巨額の自社株買いと連続増配を行っています。",
-          target: "連続増配 ＋ 巨額の自社株買い"
-        },
-        streakBadgeText: "12年以上連続増配中",
-        dividendHistory: [
-          { year: "2017", amount: 0.60 }, { year: "2018", amount: 0.70 }, { year: "2019", amount: 0.76 },
-          { year: "2020", amount: 0.80 }, { year: "2021", amount: 0.86 }, { year: "2022", amount: 0.91 },
-          { year: "2023", amount: 0.95 }, { year: "2024", amount: 0.99 }, { year: "2025", amount: 1.00 },
-          { year: "2026(予)", amount: 1.04 }
-        ],
-        analysis: {
-          strengths: [
-            "全世界22億台以上のアクティブデバイス基盤と高利益率なサービス事業の継続成長。",
-            "配当性向が約15%と極めて低く、将来の増配余地と財務安全性が圧倒的。",
-            "毎年発行済株式数を数%減少させる巨額の自社株買いによるEPS押し上げ効果。"
-          ],
-          dividendSustainability: "年間1,000億ドル規模のフリーキャッシュフローを生み出しており、減配リスクは極めて低いです。",
-          risks: [
-            "欧米当局による独禁法規制（App Store手数料などへの是正圧力）。",
-            "中国市場における競争激化および地政学リスク。",
-            "高PER水準に対する成長鈍化時の株価調整リスク。"
-          ],
-          catalysts: "Apple Intelligenceの普及に伴う買い替えサイクル加速とサービス部門のARPU上昇。"
         }
       }
     };
@@ -799,39 +661,21 @@
       document.getElementById("gasTestResult")?.classList.add("hidden");
       document.getElementById("geminiTestResult")?.classList.add("hidden");
       const m = document.getElementById("settingsModal");
-      if (m) {
-        m.classList.remove("hidden");
-        m.classList.add("flex");
-      }
+      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
     }
-
     function closeSettingsModal() {
       const m = document.getElementById("settingsModal");
-      if (m) {
-        m.classList.add("hidden");
-        m.classList.remove("flex");
-      }
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
     }
-
     function openInstallModal() {
       const m = document.getElementById("installModal");
-      if (m) {
-        m.classList.remove("hidden");
-        m.classList.add("flex");
-      }
+      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
     }
-
     function closeInstallModal() {
       const m = document.getElementById("installModal");
-      if (m) {
-        m.classList.add("hidden");
-        m.classList.remove("flex");
-      }
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
     }
-
-    function hideAlert() {
-      document.getElementById("alertBanner")?.classList.add("hidden");
-    }
+    function hideAlert() { document.getElementById("alertBanner")?.classList.add("hidden"); }
 
     function showAlert(type, message) {
       const banner = document.getElementById("alertBanner");
@@ -848,12 +692,7 @@
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
     function renderQuickChips() {
@@ -911,6 +750,7 @@
       return data;
     }
 
+    // Google検索グラウンディング付きGemini呼び出し
     async function callGeminiWithSearch(promptText) {
       const apiKey = getSavedGeminiKey();
       if (!apiKey) throw new Error("Gemini APIキーが未設定です。設定画面からキーを登録してください。");
@@ -918,15 +758,15 @@
       const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
       let lastError = "";
 
-      for (let i = 0; i < models.length; i++) {
-        const model = models[i];
-        const searchModes = [true, false];
-        for (let j = 0; j < searchModes.length; j++) {
-          const useSearch = searchModes[j];
+      // まず全モデルで Google検索あり を優先試行
+      for (let pass = 0; pass < 2; pass++) {
+        const useSearch = (pass === 0);
+        for (let i = 0; i < models.length; i++) {
+          const model = models[i];
           const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
           const payload = {
             contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.2 }
+            generationConfig: { temperature: 0.1 }
           };
           if (useSearch) {
             payload.tools = [{ google_search: {} }];
@@ -942,14 +782,11 @@
           if (res.ok) {
             const parts = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) || [];
             const fullText = parts.map(function (p) { return p.text || ""; }).join("\n").trim();
-            if (fullText) return fullText;
+            if (fullText) return { text: fullText, usedSearch: useSearch, model: model };
           } else {
             lastError = (json && json.error && json.error.message) ? json.error.message : ("HTTP " + res.status);
             if (lastError.includes("API key not valid") || lastError.includes("API_KEY_INVALID")) {
               throw new Error("Gemini APIキーが無効です: " + lastError);
-            }
-            if (lastError.includes("no longer available") || lastError.includes("not found") || res.status === 404) {
-              break;
             }
           }
         }
@@ -982,6 +819,7 @@
       }
     }
 
+    // 銘柄検索メイン処理：まずGASで正確な現在株価・PER・今期予想配当を取得し、その結果をAIに渡す
     async function handleStockSearch(query) {
       hideAlert();
       const norm = query.trim().toUpperCase().replace(/\.T$/i, "");
@@ -989,41 +827,43 @@
       const hasGas = !!getSavedGasUrl();
       const hasGemini = !!getSavedGeminiKey();
 
-      setLoadingState(true, "「" + query + "」の最新株価・配当推移・AI分析を取得中...");
+      setLoadingState(true, "「" + query + "」の最新市場データと10年配当推移を取得中...");
 
       try {
-        if (preset && !hasGemini) {
-          if (hasGas) {
-            try {
-              const gasData = await fetchFromGas(preset.code);
-              if (gasData) applyGasMetrics(preset, gasData);
-            } catch (gErr) {
-              showAlert("warn", "GAS株価取得エラー: " + gErr.message);
-            }
+        // ステップ1: GASからリアルタイム株価・PER・今期予想配当を取得
+        let gasData = null;
+        if (hasGas) {
+          try {
+            gasData = await fetchFromGas(norm);
+          } catch (gErr) {
+            gasData = { _err: gErr.message };
           }
-          renderStockDashboard(preset);
-          return;
         }
 
-        const gasPromise = hasGas ? fetchFromGas(norm).catch(function (err) { return { _err: err.message }; }) : Promise.resolve(null);
-        const geminiPromise = hasGemini ? fetchStockAnalysisFromGemini(query) : Promise.resolve(null);
-
-        const results = await Promise.all([gasPromise, geminiPromise]);
-        const gasData = results[0];
-        const aiStock = results[1];
+        // ステップ2: Geminiで10年配当推移（最新予想期まで）と銘柄分析を取得
+        let aiStock = null;
+        let usedSearch = true;
+        if (hasGemini) {
+          const aiRes = await fetchStockAnalysisFromGemini(query, (gasData && !gasData._err) ? gasData : null);
+          aiStock = aiRes.stock;
+          usedSearch = aiRes.usedSearch;
+        }
 
         let finalStock = aiStock || preset;
         if (!finalStock) {
-          finalStock = createEmptyStockTemplate(norm, gasData);
+          finalStock = createEmptyStockTemplate(norm, (gasData && !gasData._err) ? gasData : null);
         }
 
+        // ステップ3: GASの最新市場データで上書き＆10年配当推移の最新期を厳密同期
         if (gasData && !gasData._err) {
           applyGasMetrics(finalStock, gasData);
         } else if (gasData && gasData._err) {
-          showAlert("warn", "GAS株価取得の警告: " + gasData._err);
+          showAlert("warn", "GAS取得の警告: " + gasData._err);
         }
 
-        if (!hasGemini) {
+        if (hasGemini && !usedSearch) {
+          showAlert("warn", "Google検索なしでAIが応答したため、過去の配当履歴に誤差が含まれる可能性があります。公式リンクからご確認ください。");
+        } else if (!hasGemini) {
           showAlert("warn", "右上の「設定」からGemini APIキーを登録すると、過去10年の配当推移・累進配当/DOE判定・AI銘柄分析が自動生成されます。");
         }
 
@@ -1036,49 +876,71 @@
       }
     }
 
-    async function fetchStockAnalysisFromGemini(query) {
-      const prompt = 'あなたは日本の株式アナリストです。Google検索を使って、銘柄「' + query + '」の最新財務・配当情報を調査し、以下のJSON形式のみを出力してください。説明文やMarkdown装飾は一切不要で、{ から } までの純粋なJSONのみを返してください。\n\n' +
+    async function fetchStockAnalysisFromGemini(query, gasData) {
+      const fc = getFiscalContext();
+      let gasHint = "";
+      if (gasData) {
+        gasHint =
+          "\n【GASから取得済みの最新市場データ（必ずこれと整合させること）】\n" +
+          "- 銘柄名: " + (gasData.name || query) + "\n" +
+          "- 現在株価: " + gasData.price + (gasData.currency === "JPY" ? "円" : "ドル") + "\n" +
+          (gasData.per ? "- 会社予想PER: " + gasData.per + "倍\n" : "") +
+          (gasData.annualDividend ? "- 最新の会社予想1株配当: " + gasData.annualDividend + (gasData.currency === "JPY" ? "円" : "ドル") + "\n" : "") +
+          (gasData.forecastPeriod ? "- 最新の予想決算期: " + gasData.forecastPeriod + "期（予想）\n" : "");
+      }
+
+      const prompt =
+        "あなたは厳密なファクトチェックを行う日本の株式アナリストです。\n" +
+        "現在の日付は【" + fc.todayStr + "】です。\n" +
+        "Google検索を使い、Yahoo!ファイナンス・みんかぶ・IR BANK・企業IR資料から銘柄「" + query + "」の正確な最新財務・配当データを調べてください。\n" +
+        gasHint +
+        "\n【厳守ルール】\n" +
+        "1. 過去10年の1株当たり年間配当推移（dividendHistory）は、現在日付（" + fc.todayStr + "）基準で最新の10期分を出力すること。\n" +
+        "   - 3月決算企業の場合、最新は必ず「" + fc.latestMarchForecastYear + "/3(予)」とし、" + fc.marchRangeText + " の10期分にする（2026/3(予)で止めないこと）。\n" +
+        "   - 12月決算企業など3月以外の場合は、その企業の実際の最新予想決算期まで10期分にする。\n" +
+        "2. 配当金額はすべて現在の株式分割調整後の正確な金額（小数点第1位〜第2位まで、例: NTTなら 5.1, 5.2, 5.3, 5.4）とし、推測で切りの良い数字に丸めないこと。\n" +
+        "3. 説明文やMarkdown装飾は一切出力せず、以下のJSON形式のみ（{ から } まで）を返してください。\n\n" +
         '{\n' +
-        '  "code": "証券コード（例: 2914 または AAPL）",\n' +
+        '  "code": "証券コード（例: 9432 または AAPL）",\n' +
         '  "name": "正式な企業名",\n' +
         '  "market": "上場市場（例: 東証プライム / NASDAQ）",\n' +
         '  "sector": "業種",\n' +
         '  "summary": "企業の事業内容と配当の特徴（2文以内）",\n' +
         '  "currency": "円 または ドル",\n' +
-        '  "price": 1000.0,\n' +
-        '  "priceChange": "+10.0円 (+1.00%)",\n' +
+        '  "price": 167.8,\n' +
+        '  "priceChange": "+0.0円 (+0.00%)",\n' +
         '  "isPriceUp": true,\n' +
         '  "minInvestmentNote": "単元株数と最低投資金額の目安",\n' +
-        '  "per": 12.5,\n' +
-        '  "perValuation": "割安水準 / 適正水準 / プレミアム水準 のいずれか",\n' +
+        '  "per": 13.8,\n' +
+        '  "perValuation": "割安水準 / 適正水準 / プレミアム水準",\n' +
         '  "perSubNote": "PBR目安やバリュエーション補足",\n' +
-        '  "dividendYield": 3.50,\n' +
-        '  "dividendRank": "高配当水準 / 連続増配株 / 好配当水準 など",\n' +
-        '  "annualDividend": 35.0,\n' +
+        '  "dividendYield": 3.22,\n' +
+        '  "dividendRank": "高配当水準 / 連続増配株 / 好配当水準",\n' +
+        '  "annualDividend": 5.4,\n' +
         '  "progressiveDividend": {\n' +
-        '    "status": "採用（公式宣言） / 実質累進・連続増配 / 非採用 のいずれか",\n' +
+        '    "status": "採用（公式宣言） / 実質累進・連続増配 / 非採用",\n' +
         '    "badgeType": "emerald または slate",\n' +
         '    "description": "累進配当や連続増配に関する方針の説明",\n' +
         '    "metric": "連続増配年数や配当方針指標"\n' +
         '  },\n' +
         '  "doePolicy": {\n' +
-        '    "status": "採用（目標設定あり） / 非採用（配当性向基準） のいずれか",\n' +
+        '    "status": "採用（目標設定あり） / 非採用（配当性向基準）",\n' +
         '    "badgeType": "emerald または slate",\n' +
         '    "description": "DOE（株主資本配当率）の採用有無と還元方針",\n' +
         '    "target": "DOE目標値または配当性向目標"\n' +
         '  },\n' +
-        '  "streakBadgeText": "例: 連続増配継続中 / 配当維持継続中",\n' +
+        '  "streakBadgeText": "例: 16期連続増配予定 / 累進配当採用",\n' +
         '  "dividendHistory": [\n' +
-        '    { "year": "2017/3", "amount": 10.0 },\n' +
-        '    { "year": "2018/3", "amount": 11.0 },\n' +
-        '    { "year": "2019/3", "amount": 12.0 },\n' +
-        '    { "year": "2020/3", "amount": 13.0 },\n' +
-        '    { "year": "2021/3", "amount": 14.0 },\n' +
-        '    { "year": "2022/3", "amount": 15.0 },\n' +
-        '    { "year": "2023/3", "amount": 16.0 },\n' +
-        '    { "year": "2024/3", "amount": 17.0 },\n' +
-        '    { "year": "2025/3", "amount": 18.0 },\n' +
-        '    { "year": "2026/3(予)", "amount": 19.0 }\n' +
+        '    { "year": "' + fc.startMarchYear + '/3", "amount": 3.0 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 1) + '/3", "amount": 3.4 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 2) + '/3", "amount": 3.8 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 3) + '/3", "amount": 4.2 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 4) + '/3", "amount": 4.6 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 5) + '/3", "amount": 4.8 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 6) + '/3", "amount": 5.1 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 7) + '/3", "amount": 5.2 },\n' +
+        '    { "year": "' + (fc.startMarchYear + 8) + '/3", "amount": 5.3 },\n' +
+        '    { "year": "' + fc.latestMarchForecastYear + '/3(予)", "amount": 5.4 }\n' +
         '  ],\n' +
         '  "analysis": {\n' +
         '    "strengths": ["強み1", "強み2", "強み3"],\n' +
@@ -1087,12 +949,14 @@
         '    "catalysts": "今後の注目ポイント・カタリスト"\n' +
         '  }\n' +
         '}';
-      const rawText = await callGeminiWithSearch(prompt);
-      const parsed = extractJsonFromText(rawText);
+
+      const res = await callGeminiWithSearch(prompt);
+      const parsed = extractJsonFromText(res.text);
       parsed.dataDate = new Date().toLocaleString("ja-JP", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) + "（GAS＋AI最新取得）";
-      return parsed;
+      return { stock: parsed, usedSearch: res.usedSearch };
     }
 
+    // GASの最新市場データを最優先で反映＆10年配当推移の最新予想期と金額を整合させる
     function applyGasMetrics(stock, gasData) {
       if (!gasData || !gasData.price) return;
       const isJpy = (gasData.currency === "JPY" || stock.currency === "円");
@@ -1120,12 +984,17 @@
       if (gasData.per !== null && gasData.per !== undefined && !isNaN(Number(gasData.per)) && Number(gasData.per) > 0) {
         stock.per = Number(gasData.per);
         stock.perValuation = stock.per <= 12 ? "割安水準" : (stock.per <= 20 ? "適正水準" : "プレミアム水準");
+        stock.perSubNote = "Yahoo!ファイナンス／かぶたん会社予想PERを反映";
       }
 
       if (gasData.annualDividend !== null && gasData.annualDividend !== undefined && Number(gasData.annualDividend) > 0) {
         stock.annualDividend = Number(gasData.annualDividend);
       }
+      if (gasData.forecastPeriod) {
+        stock.forecastPeriod = gasData.forecastPeriod;
+      }
 
+      // リアルタイム株価と最新予想配当から配当利回りを厳密計算
       if (stock.annualDividend && Number(stock.annualDividend) > 0 && stock.price > 0) {
         stock.dividendYield = Number(((Number(stock.annualDividend) / stock.price) * 100).toFixed(2));
       } else if (gasData.dividendYield !== null && gasData.dividendYield !== undefined && Number(gasData.dividendYield) > 0) {
@@ -1136,6 +1005,30 @@
       if (stock.dividendYield >= 3.5) stock.dividendRank = "高配当水準";
       else if (stock.dividendYield >= 2.5) stock.dividendRank = "好配当水準";
       else stock.dividendRank = "成長・増配重視";
+
+      // GASで会社予想1株配当が取れている場合、10年推移の最新予想期と完全一致させる
+      if (gasData.annualDividend && Number(gasData.annualDividend) > 0 && Array.isArray(stock.dividendHistory) && stock.dividendHistory.length > 0) {
+        const lastIdx = stock.dividendHistory.length - 1;
+        let normalizedForecastLabel = null;
+        if (gasData.forecastPeriod) {
+          const fpParts = String(gasData.forecastPeriod).split("/");
+          if (fpParts.length === 2) {
+            normalizedForecastLabel = fpParts[0] + "/" + Number(fpParts[1]) + "(予)";
+          }
+        }
+        const lastYearStr = String(stock.dividendHistory[lastIdx].year || "");
+        if (normalizedForecastLabel && !lastYearStr.includes(normalizedForecastLabel.replace("(予)", ""))) {
+          // 末尾が1年古い場合（例: 2026/3(予) で止まっていた場合）は最新予想期を追加して10期分に揃える
+          stock.dividendHistory[lastIdx].year = lastYearStr.replace(/\(予\)|（予）|予想/g, "");
+          stock.dividendHistory.push({ year: normalizedForecastLabel, amount: Number(gasData.annualDividend) });
+          if (stock.dividendHistory.length > 10) {
+            stock.dividendHistory = stock.dividendHistory.slice(stock.dividendHistory.length - 10);
+          }
+        } else {
+          if (normalizedForecastLabel) stock.dividendHistory[lastIdx].year = normalizedForecastLabel;
+          stock.dividendHistory[lastIdx].amount = Number(gasData.annualDividend);
+        }
+      }
 
       stock.dataDate = (gasData.updatedAt || "最新") + "（GASリアルタイム取得）";
     }
@@ -1153,12 +1046,12 @@
         priceChange: "-",
         isPriceUp: true,
         minInvestmentNote: "",
-        per: null,
+        per: gasData ? gasData.per : null,
         perValuation: "要AI設定",
         perSubNote: "Gemini APIキー設定で自動補完",
-        dividendYield: 0,
+        dividendYield: gasData ? (gasData.dividendYield || 0) : 0,
         dividendRank: "要AI設定",
-        annualDividend: 0,
+        annualDividend: gasData ? (gasData.annualDividend || 0) : 0,
         progressiveDividend: {
           status: "AIキー未設定", badgeType: "slate",
           description: "設定画面でGemini APIキーを登録すると、累進配当政策の採用状況を自動判定します。",
@@ -1170,7 +1063,7 @@
           target: "-"
         },
         streakBadgeText: "AIキー設定で10年推移を表示",
-        dividendHistory: [{ year: "直近", amount: 0 }],
+        dividendHistory: [{ year: "直近", amount: gasData ? (gasData.annualDividend || 0) : 0 }],
         analysis: {
           strengths: ["設定メニューから無料のGemini APIキーを登録すると、任意の銘柄でも強み・リスク分析が自動生成されます。"],
           dividendSustainability: "Gemini APIキー設定後に再度検索すると表示されます。",
@@ -1191,10 +1084,25 @@
         if (gasData) {
           applyGasMetrics(currentStock, gasData);
           renderStockDashboard(currentStock);
-          if (!silent) showAlert("info", currentStock.name + " の最新株価を反映しました。");
+          if (!silent) showAlert("info", currentStock.name + " の最新株価・PER・予想配当を反映しました。");
         }
       } catch (e) {
         if (!silent) showAlert("error", "更新エラー: " + e.message);
+      }
+    }
+
+    function renderExternalLinks(code, currency) {
+      const box = document.getElementById("externalLinks");
+      if (!box) return;
+      const isJp = currency === "円" || /^[0-9]{4}$/.test(code);
+      if (isJp) {
+        box.innerHTML =
+          '<a href="https://finance.yahoo.co.jp/quote/' + encodeURIComponent(code) + '.T" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Yahoo!ファイナンス ↗</a>' +
+          '<a href="https://kabutan.jp/stock/finance?code=' + encodeURIComponent(code) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">かぶたん決算・配当 ↗</a>' +
+          '<a href="https://irbank.net/' + encodeURIComponent(code) + '/dividend" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">IR BANK 配当推移 ↗</a>';
+      } else {
+        box.innerHTML =
+          '<a href="https://finance.yahoo.com/quote/' + encodeURIComponent(code) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Yahoo Finance ↗</a>';
       }
     }
 
@@ -1209,6 +1117,7 @@
       document.getElementById("stockName").textContent = stock.name;
       document.getElementById("stockSummary").textContent = stock.summary || "";
       document.getElementById("dataDate").textContent = stock.dataDate || "最新";
+      renderExternalLinks(stock.code, stock.currency);
 
       const liveBadge = document.getElementById("liveSourceBadge");
       if (liveBadge) {
@@ -1235,8 +1144,9 @@
       document.getElementById("dividendYield").textContent = yld.toFixed(2);
       document.getElementById("dividendRankBadge").textContent = stock.dividendRank || "-";
       const annDiv = Number(stock.annualDividend || 0);
+      const fpNote = stock.forecastPeriod ? "（" + escapeHtml(stock.forecastPeriod) + "期予想）" : "";
       document.getElementById("annualDividendText").innerHTML = annDiv > 0
-        ? '1株当たり年間予想配当: <span class="font-bold text-slate-900">' + annDiv.toFixed(dec) + stock.currency + '</span>'
+        ? '1株当たり年間予想配当' + fpNote + ': <span class="font-bold text-slate-900">' + annDiv.toFixed(2).replace(/\.00$/, ".0") + stock.currency + '</span>'
         : '1株当たり年間予想配当: <span class="text-slate-500">情報取得中</span>';
 
       const prog = stock.progressiveDividend || {};
@@ -1275,7 +1185,11 @@
     }
 
     function renderDividendChartAndTable(history, currency) {
-      const dec = currency === "円" ? 1 : 2;
+      const dec = currency === "円" ? 2 : 2;
+      const formatDiv = function (n) {
+        const s = Number(n || 0).toFixed(dec);
+        return currency === "円" ? s.replace(/0$/, "") : s;
+      };
       const labels = history.map(function (h) { return h.year; });
       const values = history.map(function (h) { return Number(h.amount || 0); });
       const colors = values.map(function (v, i) {
@@ -1314,14 +1228,14 @@
         let diffStr = "-";
         let badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-600">基準期</span>';
         if (i > 0) {
-          const diff = val - Number(history[i - 1].amount || 0);
+          const diff = Number((val - Number(history[i - 1].amount || 0)).toFixed(2));
           const sign = diff > 0 ? "+" : "";
-          diffStr = sign + diff.toFixed(dec);
+          diffStr = sign + formatDiv(diff);
           if (diff > 0) badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">増配</span>';
           else if (diff === 0) badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-50 text-sky-700">維持</span>';
           else badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700">減配</span>';
         }
-        return '<tr><td class="py-2 px-3 font-medium text-slate-800">' + escapeHtml(item.year) + '</td><td class="py-2 px-3 text-right font-bold text-slate-900">' + val.toFixed(dec) + currency + '</td><td class="py-2 px-3 text-right text-slate-600">' + diffStr + '</td><td class="py-2 px-3 text-center">' + badgeHtml + '</td></tr>';
+        return '<tr><td class="py-2 px-3 font-medium text-slate-800">' + escapeHtml(item.year) + '</td><td class="py-2 px-3 text-right font-bold text-slate-900">' + formatDiv(val) + currency + '</td><td class="py-2 px-3 text-right text-slate-600">' + diffStr + '</td><td class="py-2 px-3 text-center">' + badgeHtml + '</td></tr>';
       }).join("");
     }
 
@@ -1342,13 +1256,14 @@
       btn.disabled = true;
 
       try {
-        const prompt = "銘柄「" + currentStock.name + "（" + currentStock.code + "）」（現在株価: " + currentStock.price + currentStock.currency + "、予想配当利回り: " + currentStock.dividendYield + "%）について、投資家からの次の質問に日本語で分かりやすく簡潔に回答してください。\n質問: " + question;
-        const answer = await callGeminiWithSearch(prompt);
+        const fc = getFiscalContext();
+        const prompt = "現在日付は" + fc.todayStr + "です。銘柄「" + currentStock.name + "（" + currentStock.code + "）」（現在株価: " + currentStock.price + currentStock.currency + "、予想PER: " + (currentStock.per || "-") + "倍、予想年間配当: " + currentStock.annualDividend + currentStock.currency + "、予想配当利回り: " + currentStock.dividendYield + "%）について、投資家からの次の質問に日本語で分かりやすく簡潔に回答してください。\n質問: " + question;
+        const res = await callGeminiWithSearch(prompt);
         document.getElementById(loadingId)?.remove();
         historyEl.insertAdjacentHTML("beforeend",
           '<div class="bg-emerald-950/60 rounded-xl p-3.5 text-xs sm:text-sm border border-emerald-500/30 leading-relaxed whitespace-pre-wrap">' +
           '<div class="text-emerald-400 font-bold text-xs mb-1">Gemini アナリスト</div>' +
-          '<div>' + escapeHtml(answer) + '</div></div>'
+          '<div>' + escapeHtml(res.text) + '</div></div>'
         );
       } catch (err) {
         document.getElementById(loadingId)?.remove();
@@ -1370,13 +1285,15 @@
         return;
       }
       resEl.className = "rounded-xl p-3 text-xs bg-slate-100 text-slate-700";
-      resEl.textContent = "GASへ接続テスト中...";
+      resEl.textContent = "GASへ接続テスト中（NTT 9432 の最新指標を確認中）...";
       resEl.classList.remove("hidden");
       try {
         safeSetStorage(STORAGE_KEY_GAS_URL, url);
-        const data = await fetchFromGas("8593");
+        const data = await fetchFromGas("9432");
         resEl.className = "rounded-xl p-3 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200";
-        resEl.textContent = "GAS接続成功！三菱HCキャピタル最新株価: " + data.price + "円（PER: " + (data.per || "-") + " / 利回り: " + (data.dividendYield || "-") + "%）";
+        resEl.textContent =
+          "GAS接続成功！NTT最新株価: " + data.price + "円 / 予想PER: " + (data.per || "未取得") + "倍 / " +
+          "予想配当: " + (data.annualDividend || "未取得") + "円（" + (data.forecastPeriod || "最新期") + "） / 利回り: " + (data.dividendYield || "-") + "%";
         updateIntegrationStatusUI();
         refreshCurrentStockLive(true);
       } catch (err) {
@@ -1403,13 +1320,13 @@
         return;
       }
       resEl.className = "rounded-xl p-3 text-xs bg-slate-100 text-slate-700";
-      resEl.textContent = "Gemini APIキーの接続テスト中（gemini-3.5-flash-lite）...";
+      resEl.textContent = "Gemini APIキーの接続テスト中...";
       resEl.classList.remove("hidden");
       try {
         safeSetStorage(STORAGE_KEY_GEMINI_KEY, key);
         const reply = await callGeminiWithSearch("接続テストです。「OK」とだけ返答してください。");
         resEl.className = "rounded-xl p-3 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200";
-        resEl.textContent = "Gemini APIキー認証成功！（応答: " + reply.slice(0, 20) + "）";
+        resEl.textContent = "Gemini APIキー認証成功！（モデル: " + reply.model + " / Google検索: " + (reply.usedSearch ? "有効" : "無効") + "）";
         updateIntegrationStatusUI();
       } catch (err) {
         resEl.className = "rounded-xl p-3 text-xs bg-rose-50 text-rose-800 border border-rose-200";
@@ -1469,7 +1386,7 @@
         }
       });
 
-      const initial = JSON.parse(JSON.stringify(PRESET_STOCKS["8593"]));
+      const initial = JSON.parse(JSON.stringify(PRESET_STOCKS["9432"]));
       renderStockDashboard(initial);
       if (getSavedGasUrl()) {
         refreshCurrentStockLive(true);
