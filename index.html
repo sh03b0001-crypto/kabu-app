@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>株配当・銘柄分析ナビ（最新決算要約対応版）</title>
+  <title>株配当・銘柄分析ナビ（スクリーニング対応版）</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -88,7 +88,7 @@
             </div>
             <div class="min-w-0">
               <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">株配当・銘柄分析ナビ</h1>
-              <p class="text-[11px] sm:text-xs text-slate-400 truncate">株価・10年配当・最新決算要約・スプレッドシート同期</p>
+              <p class="text-[11px] sm:text-xs text-slate-400 truncate">銘柄分析・スクリーニング・最新決算要約・シート同期</p>
             </div>
           </div>
 
@@ -124,17 +124,22 @@
         </form>
       </div>
 
-      <!-- タブ切り替え -->
-      <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div class="grid grid-cols-2 sm:inline-flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 gap-1 shrink-0">
+      <!-- 3タブ切り替えバー -->
+      <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div class="grid grid-cols-3 sm:inline-flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 gap-1 shrink-0">
           <button type="button" id="tabSearchBtn"
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
-            <i data-lucide="search" class="w-4 h-4"></i>
-            <span>銘柄検索・分析</span>
+            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+            <i data-lucide="search" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>銘柄分析</span>
+          </button>
+          <button type="button" id="tabScreeningBtn"
+            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+            <span>スクリーニング</span>
           </button>
           <button type="button" id="tabWatchlistBtn"
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
-            <i data-lucide="star" class="w-4 h-4"></i>
+            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
+            <i data-lucide="star" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             <span>監視銘柄</span>
             <span id="watchlistCountBadge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">0</span>
           </button>
@@ -160,7 +165,7 @@
         <div>
           <h2 class="text-sm sm:text-base font-bold">GAS URL・合言葉・Gemini APIキーを設定してください</h2>
           <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-            GAS URLと合言葉を設定すると、リアルタイム株価・最新決算データ取得・スプレッドシート同期が有効になります。
+            GAS URLと合言葉を設定すると、リアルタイム株価・スクリーニング一括検証・スプレッドシート同期が有効になります。
           </p>
         </div>
       </div>
@@ -178,7 +183,9 @@
       <button type="button" id="closeAlertBtn" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
 
-    <!-- タブ1：銘柄検索・分析 -->
+    <!-- ========================================== -->
+    <!-- タブ1：銘柄分析ビュー -->
+    <!-- ========================================== -->
     <div id="searchTabView" class="space-y-6">
       <div id="loadingState" class="hidden glass-card rounded-2xl p-8 sm:p-10 text-center space-y-4">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600">
@@ -506,7 +513,188 @@
       </div>
     </div>
 
-    <!-- タブ2：監視銘柄 -->
+    <!-- ========================================== -->
+    <!-- タブ2：スクリーニング検索ビュー（新設） -->
+    <!-- ========================================== -->
+    <div id="screeningTabView" class="hidden space-y-5">
+      <!-- 条件設定パネル -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-t-4 border-t-emerald-600">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
+              配当・株主還元スクリーニング検索
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">累進配当・DOE採用・配当利回りなどの条件で代表銘柄＆監視銘柄から絞り込みます</p>
+          </div>
+          <button type="button" id="scrResetBtn"
+            class="self-start sm:self-auto text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+            条件をリセット
+          </button>
+        </div>
+
+        <!-- クイック条件プリセット -->
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">ワンタップ条件プリセット</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset="prog_35"
+              class="scr-preset-btn text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+              累進配当 × 利回り3.5%以上
+            </button>
+            <button type="button" data-preset="doe_all"
+              class="scr-preset-btn text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+              DOE採用銘柄すべて
+            </button>
+            <button type="button" data-preset="prog_per12"
+              class="scr-preset-btn text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+              累進配当 × PER12倍以下（割安）
+            </button>
+            <button type="button" data-preset="under_100k"
+              class="scr-preset-btn text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+              10万円以下 × 利回り3.0%以上
+            </button>
+          </div>
+        </div>
+
+        <!-- 還元方針チェックボックス -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-800 block">① 株主還元方針（チェックした条件をすべて満たす銘柄を表示）</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label class="flex items-center gap-2.5 bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 rounded-xl p-3 cursor-pointer transition">
+              <input type="checkbox" id="scrProgressiveCheck" class="w-4 h-4 accent-emerald-600 rounded" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">累進配当採用</div>
+                <div class="text-[11px] text-slate-500">公式宣言・実質累進を含む</div>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 bg-slate-50 hover:bg-blue-50/50 border border-slate-200 rounded-xl p-3 cursor-pointer transition">
+              <input type="checkbox" id="scrDoeCheck" class="w-4 h-4 accent-blue-600 rounded" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">DOE（株主資本配当率）採用</div>
+                <div class="text-[11px] text-slate-500">DOE目標・目安を掲げる企業</div>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 bg-slate-50 hover:bg-amber-50/50 border border-slate-200 rounded-xl p-3 cursor-pointer transition">
+              <input type="checkbox" id="scrStreak10Check" class="w-4 h-4 accent-amber-600 rounded" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">10年以上連続増配</div>
+                <div class="text-[11px] text-slate-500">長期連続増配の実績銘柄</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 数値・業種フィルター -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="space-y-1.5">
+            <label for="scrMinYieldInput" class="block text-xs font-bold text-slate-800">② 配当利回り（%以上）</label>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="scrMinYieldInput" step="0.1" min="0" max="20" placeholder="例: 3.5"
+                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span class="text-xs font-bold text-slate-600 shrink-0">%以上</span>
+            </div>
+            <div class="flex gap-1 pt-0.5">
+              <button type="button" data-yield="3.0" class="scr-yield-chip text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-100 text-slate-700 font-semibold cursor-pointer">3.0%</button>
+              <button type="button" data-yield="3.5" class="scr-yield-chip text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-100 text-slate-700 font-semibold cursor-pointer">3.5%</button>
+              <button type="button" data-yield="4.0" class="scr-yield-chip text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-100 text-slate-700 font-semibold cursor-pointer">4.0%</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="scrMaxPerSelect" class="block text-xs font-bold text-slate-800">③ 予想PER（倍以下）</label>
+            <select id="scrMaxPerSelect"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="0">指定なし</option>
+              <option value="10">10倍以下（超割安）</option>
+              <option value="12">12倍以下（割安水準）</option>
+              <option value="15">15倍以下（標準以下）</option>
+              <option value="20">20倍以下</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="scrMaxInvestSelect" class="block text-xs font-bold text-slate-800">④ 最低投資金額（100株）</label>
+            <select id="scrMaxInvestSelect"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="0">指定なし</option>
+              <option value="100000">10万円以下（少額投資）</option>
+              <option value="200000">20万円以下</option>
+              <option value="300000">30万円以下</option>
+              <option value="500000">50万円以下</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="scrSectorSelect" class="block text-xs font-bold text-slate-800">⑤ 業種フィルター</label>
+            <select id="scrSectorSelect"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">すべての業種</option>
+              <option value="金融">銀行・保険・リース（金融）</option>
+              <option value="商社">総合商社・卸売業</option>
+              <option value="通信">情報・通信業</option>
+              <option value="建設不動産">建設・不動産業</option>
+              <option value="機械自動車">自動車・機械・電機・ゴム</option>
+              <option value="素材エネルギー">化学・エネルギー・鉱業・海運</option>
+              <option value="生活医薬">食品・医薬品・小売</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- アクションバー -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-slate-900">
+              該当: <span id="scrHitCount" class="text-emerald-700 text-lg">0</span> 件
+            </span>
+            <select id="scrSortSelect"
+              class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="yield_desc">配当利回りが高い順</option>
+              <option value="per_asc">予想PERが低い順</option>
+              <option value="streak_desc">連続増配年数が長い順</option>
+              <option value="invest_asc">最低投資金額が安い順</option>
+              <option value="code_asc">証券コード順</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="scrSyncLiveBtn"
+              class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>GASで最新株価・利回りを一括取得</span>
+            </button>
+            <button type="button" id="scrAiDiscoverBtn"
+              class="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-slate-800 active:scale-95 disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm cursor-pointer">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>AIで他の候補も探す</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- スクリーニング進行バナー -->
+      <div id="scrProgressBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+        <i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-emerald-600 shrink-0"></i>
+        <span id="scrProgressText">GASから最新株価・利回りを取得中...</span>
+      </div>
+
+      <!-- 該当0件時の案内 -->
+      <div id="scrEmptyState" class="hidden glass-card rounded-2xl p-8 sm:p-10 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-100 text-slate-500">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">条件に一致する銘柄が見つかりませんでした</h3>
+        <p class="text-xs text-slate-500">配当利回りの下限を下げるか、「AIで他の候補も探す」ボタンで新しい候補を検索してみてください。</p>
+      </div>
+
+      <!-- スクリーニング結果カード一覧 -->
+      <div id="scrResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- タブ3：監視銘柄ビュー -->
+    <!-- ========================================== -->
     <div id="watchlistTabView" class="hidden space-y-5">
       <section class="glass-card rounded-2xl p-5 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -567,13 +755,13 @@
         <div class="space-y-1.5 max-w-md mx-auto">
           <h3 class="text-base sm:text-lg font-bold text-slate-900">まだ監視銘柄が登録されていません</h3>
           <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-            「銘柄検索・分析」タブで気になる銘柄を検索し、右上の<strong>「☆ 監視銘柄に登録」</strong>ボタンを押すとGoogleスプレッドシートへ保存されます。
+            「銘柄分析」や「スクリーニング」タブで気になる銘柄を見つけ、<strong>「☆ 監視銘柄に登録」</strong>ボタンを押すとGoogleスプレッドシートへ保存されます。
           </p>
         </div>
         <button type="button" id="goToSearchFromEmptyBtn"
           class="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
-          <i data-lucide="search" class="w-4 h-4 text-emerald-400"></i>
-          <span>銘柄を検索しにいく</span>
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-400"></i>
+          <span>スクリーニングで探す</span>
         </button>
       </div>
 
@@ -583,7 +771,7 @@
 
   <footer class="bg-white border-t border-slate-200 mt-10 pt-6 safe-bottom">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <p>© 2026 株配当・銘柄分析ナビ（最新決算要約・合言葉ロック版）</p>
+      <p>© 2026 株配当・銘柄分析ナビ（スクリーニング・最新決算要約版）</p>
       <p class="text-center sm:text-right">※表示内容は参考情報です。最終的な投資判断はご自身の責任で行ってください。</p>
     </div>
   </footer>
@@ -651,7 +839,7 @@
 
         <div class="space-y-2">
           <label for="geminiKeyInput" class="block font-bold text-slate-900 flex items-center justify-between">
-            <span>③ Gemini APIキー（決算要約・銘柄分析用）</span>
+            <span>③ Gemini APIキー（決算要約・AI分析・AI候補検索用）</span>
             <span class="text-[11px] font-semibold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">無料枠対応</span>
           </label>
           <p class="text-xs text-slate-500">Google AI Studio の無料APIキー（<code>AQ...</code> / <code>AIza...</code>）を入力します。</p>
@@ -749,16 +937,14 @@
     window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const nativeBtn = document.getElementById("pwaNativeInstallBtn");
-      if (nativeBtn) nativeBtn.classList.remove("hidden");
+      document.getElementById("pwaNativeInstallBtn")?.classList.remove("hidden");
       const headerText = document.getElementById("installBtnText");
       if (headerText) headerText.textContent = "アプリをインストール";
     });
 
     window.addEventListener("appinstalled", function () {
       deferredInstallPrompt = null;
-      const nativeBtn = document.getElementById("pwaNativeInstallBtn");
-      if (nativeBtn) nativeBtn.classList.add("hidden");
+      document.getElementById("pwaNativeInstallBtn")?.classList.add("hidden");
       showAlert("info", "「株配当ナビ」をアプリとしてインストールしました！");
     });
 
@@ -772,6 +958,9 @@
     function isScreenLockEnabled() { return safeGetStorage(STORAGE_KEY_LOCK_ENABLED) === "1" && !!getSavedPasscode(); }
     function getSavedSheetUrl() { return safeGetStorage(STORAGE_KEY_SHEET_URL); }
 
+    // ==========================================
+    // ロック画面制御
+    // ==========================================
     function updateLockHeaderButton() {
       const btn = document.getElementById("manualLockBtn");
       if (!btn) return;
@@ -801,6 +990,403 @@
       return true;
     }
 
+    // ==========================================
+    // スクリーニング用マスターデータベース（日本の累進配当・DOE・連続増配代表銘柄）
+    // [code, name, sectorCat, sectorLabel, price, per, annualDiv, isProg, isDoe, doeTarget, streakYears, note]
+    // ==========================================
+    const SCREENING_SEED = [
+      ["8593", "三菱HCキャピタル", "金融", "その他金融業", 1280, 11.5, 45.0, true, false, "", 27, "27期連続増配予定の国内代表リース"],
+      ["8306", "三菱UFJフィナンシャルG", "金融", "銀行業", 1850, 12.1, 64.0, true, false, "", 4, "累進配当公式宣言・メガバンク首位"],
+      ["8316", "三井住友フィナンシャルG", "金融", "銀行業", 3750, 11.8, 122.0, true, false, "", 4, "累進配当宣言・高いROEと還元姿勢"],
+      ["8411", "みずほフィナンシャルG", "金融", "銀行業", 3850, 11.6, 130.0, true, false, "", 4, "累進配当採用・配当性向40%目安"],
+      ["8308", "りそなホールディングス", "金融", "銀行業", 1150, 13.2, 34.0, true, false, "", 3, "累進配当スタンス・国内リテール強み"],
+      ["8309", "三井住友トラストG", "金融", "銀行業", 3650, 11.4, 145.0, true, false, "", 4, "累進配当・信託銀行トップ"],
+      ["8766", "東京海上ホールディングス", "金融", "保険業", 5450, 12.8, 172.0, true, false, "", 13, "13期以上連続増配・実質累進配当"],
+      ["8725", "MS&ADインシュアランスG", "金融", "保険業", 3250, 9.8, 145.0, true, false, "", 11, "累進配当・政策株売却で還元強化"],
+      ["8750", "第一生命ホールディングス", "金融", "保険業", 1080, 10.5, 44.0, true, true, "DOE4%超目安", 4, "累進配当＋DOE基準の総還元強化"],
+      ["8591", "オリックス", "金融", "その他金融業", 3350, 10.2, 120.0, true, false, "", 1, "下限配当設定・事業多角化"],
+      ["8697", "日本取引所グループ", "金融", "その他金融業", 1680, 26.5, 52.0, false, true, "DOE5%以上目安", 1, "高い収益性とDOE重視還元"],
+      ["8058", "三菱商事", "商社", "卸売業", 2680, 11.5, 100.0, true, false, "", 9, "2016年より累進配当を公式宣言"],
+      ["8031", "三井物産", "商社", "卸売業", 3150, 10.8, 105.0, true, false, "", 4, "累進配当・強固なキャッシュ創出力"],
+      ["8001", "伊藤忠商事", "商社", "卸売業", 7600, 12.6, 200.0, true, false, "", 10, "累進配当・10期連続増配の非資源首位"],
+      ["8053", "住友商事", "商社", "卸売業", 3350, 8.2, 130.0, true, false, "", 4, "累進配当宣言・割安なPER水準"],
+      ["8002", "丸紅", "商社", "卸売業", 2420, 8.5, 95.0, true, false, "", 4, "累進配当採用・穀物・電力に強み"],
+      ["8015", "豊田通商", "商社", "卸売業", 2650, 10.4, 100.0, true, false, "", 15, "15期連続増配・実質累進配当"],
+      ["9432", "NTT（日本電信電話）", "通信", "情報・通信業", 168, 13.8, 5.4, true, false, "", 16, "16期連続増配予定・1万円台から投資可"],
+      ["9433", "KDDI", "通信", "情報・通信業", 4850, 14.5, 145.0, true, false, "", 23, "23期連続増配・実質累進の代表格"],
+      ["9434", "ソフトバンク", "通信", "情報・通信業", 205, 17.5, 8.6, false, true, "高水準DOE維持", 1, "2万円台から購入可能・高配当通信"],
+      ["1925", "大和ハウス工業", "建設不動産", "建設業", 4650, 11.2, 150.0, true, false, "", 15, "15期連続増配・下限配当145円設定"],
+      ["1928", "積水ハウス", "建設不動産", "建設業", 3550, 10.6, 135.0, true, false, "", 13, "13期連続増配・累進配当スタンス"],
+      ["1802", "大林組", "建設不動産", "建設業", 2050, 11.8, 80.0, false, true, "DOE5%程度目安", 1, "DOE5%水準へ大幅引き上げ"],
+      ["1801", "大成建設", "建設不動産", "建設業", 6500, 13.5, 210.0, true, true, "DOE3.5%以上", 2, "累進配当とDOE下限を併用"],
+      ["1812", "鹿島建設", "建設不動産", "建設業", 2850, 12.0, 96.0, true, false, "", 3, "累進配当・配当性向40%目安"],
+      ["1803", "清水建設", "建設不動産", "建設業", 1180, 14.2, 38.0, false, true, "DOE2.5〜3%目安", 1, "DOE指標を導入し安定還元"],
+      ["8801", "三井不動産", "建設不動産", "不動産業", 1380, 15.2, 32.0, true, false, "", 4, "累進配当・総還元性向50%以上"],
+      ["8802", "三菱地所", "建設不動産", "不動産業", 2250, 15.8, 45.0, true, false, "", 3, "累進配当方針・丸の内ビル群基盤"],
+      ["3003", "ヒューリック", "建設不動産", "不動産業", 1420, 10.5, 57.0, true, false, "", 16, "16期連続増配・好立地不動産に強み"],
+      ["7203", "トヨタ自動車", "機械自動車", "輸送用機器", 2790, 9.8, 90.0, true, false, "", 5, "安定継続増配・圧倒的キャッシュ創出力"],
+      ["7267", "本田技研工業", "機械自動車", "輸送用機器", 1450, 7.8, 68.0, false, true, "DOE3%目安", 4, "DOE3%目安を採用・二輪事業が盤石"],
+      ["6902", "デンソー", "機械自動車", "輸送用機器", 2150, 14.5, 64.0, true, true, "DOE3%以上目標", 4, "DOE採用＋安定増配の自動車部品首位"],
+      ["5108", "ブリヂストン", "機械自動車", "ゴム製品", 5450, 11.5, 210.0, true, false, "", 4, "累進配当方針・高シェアタイヤ大手"],
+      ["6301", "コマツ", "機械自動車", "機械", 4150, 10.9, 167.0, true, false, "", 4, "累進配当的還元・建機世界2位"],
+      ["6326", "クボタ", "機械自動車", "機械", 1950, 11.8, 52.0, true, false, "", 4, "累進配当スタンス・農機・水インフラ"],
+      ["6501", "日立製作所", "機械自動車", "電気機器", 3850, 24.5, 42.0, true, false, "", 4, "安定増配継続・Lumada事業成長"],
+      ["1605", "INPEX", "素材エネルギー", "鉱業", 2050, 6.8, 90.0, true, false, "", 4, "累進配当公式宣言・割安な資源大手"],
+      ["5020", "ENEOSホールディングス", "素材エネルギー", "石油・石炭製品", 780, 9.5, 26.0, true, false, "", 2, "下限配当26円設定・8万円以下で買える"],
+      ["9531", "東京ガス", "素材エネルギー", "電気・ガス業", 4250, 16.5, 80.0, true, false, "", 3, "累進配当・総還元性向50%程度"],
+      ["9532", "大阪ガス", "素材エネルギー", "電気・ガス業", 3350, 11.2, 95.0, true, true, "DOE3%目安", 4, "累進配当とDOE3%目安を併用"],
+      ["4452", "花王", "生活医薬", "化学", 6450, 24.8, 154.0, true, false, "", 36, "36期連続増配予定（日本最長記録）"],
+      ["4063", "信越化学工業", "素材エネルギー", "化学", 5450, 18.2, 106.0, true, false, "", 11, "累進配当・塩ビと半導体ウエハ世界首位"],
+      ["4188", "三菱ケミカルグループ", "素材エネルギー", "化学", 820, 11.5, 32.0, false, true, "DOE3%目安", 2, "DOE3%基準・9万円以下で買える高配当"],
+      ["4208", "UBE", "素材エネルギー", "化学", 2450, 10.8, 110.0, false, true, "DOE2.5%以上", 2, "DOE下限採用・高利回り化学株"],
+      ["2914", "JT（日本たばこ産業）", "生活医薬", "食料品", 4250, 14.8, 194.0, false, false, "", 4, "配当性向75%目安の代表的高配当株"],
+      ["4502", "武田薬品工業", "生活医薬", "医薬品", 4150, 26.0, 196.0, true, false, "", 3, "累進配当方針・4%超の高利回り医薬"],
+      ["4503", "アステラス製薬", "生活医薬", "医薬品", 1580, 18.5, 76.0, true, false, "", 13, "13期連続増配・配当維持重視"]
+    ];
+
+    let screeningPool = [];
+
+    function buildInitialScreeningPool() {
+      const watchMap = {};
+      loadWatchlist().forEach(function (w) {
+        if (w && w.code) watchMap[String(w.code).toUpperCase()] = w;
+      });
+
+      const seen = {};
+      const list = [];
+
+      SCREENING_SEED.forEach(function (row) {
+        const code = row[0];
+        seen[code] = true;
+        const w = watchMap[code];
+        const price = (w && w.price > 0) ? Number(w.price) : Number(row[4]);
+        const per = (w && w.per > 0) ? Number(w.per) : Number(row[5]);
+        const annDiv = (w && w.annualDividend > 0) ? Number(w.annualDividend) : Number(row[6]);
+        const yld = (w && w.dividendYield > 0) ? Number(w.dividendYield) : (price > 0 ? Number(((annDiv / price) * 100).toFixed(2)) : 0);
+
+        list.push({
+          code: code,
+          name: (w && w.name) ? w.name : row[1],
+          sectorCat: row[2],
+          sector: (w && w.sector) ? w.sector : row[3],
+          price: price,
+          currency: (w && w.currency) ? w.currency : "円",
+          per: per,
+          annualDividend: annDiv,
+          dividendYield: yld,
+          isProgressive: row[7] || (w && w.progressiveDividend && w.progressiveDividend.badgeType === "emerald"),
+          isDoe: row[8] || (w && w.doePolicy && w.doePolicy.badgeType === "emerald"),
+          doeTarget: row[9] || ((w && w.doePolicy && w.doePolicy.target) ? w.doePolicy.target : ""),
+          streakYears: row[10] || 0,
+          note: row[11] || "",
+          isLive: !!(w && w.isLiveGas),
+          updatedAt: (w && w.dataDate) ? w.dataDate : "基準目安値"
+        });
+      });
+
+      // 監視銘柄のうちマスターに無い銘柄も自動統合
+      loadWatchlist().forEach(function (w) {
+        const code = String(w.code || "").toUpperCase();
+        if (!code || seen[code]) return;
+        seen[code] = true;
+        const progStr = (w.progressiveDividend && w.progressiveDividend.status) ? w.progressiveDividend.status : "";
+        const doeStr = (w.doePolicy && w.doePolicy.status) ? w.doePolicy.status : "";
+        list.push({
+          code: code,
+          name: w.name || code,
+          sectorCat: "",
+          sector: w.sector || "監視銘柄",
+          price: Number(w.price || 0),
+          currency: w.currency || "円",
+          per: (w.per && Number(w.per) > 0) ? Number(w.per) : null,
+          annualDividend: Number(w.annualDividend || 0),
+          dividendYield: Number(w.dividendYield || 0),
+          isProgressive: (w.progressiveDividend && w.progressiveDividend.badgeType === "emerald") || progStr.includes("採用") || progStr.includes("累進"),
+          isDoe: (w.doePolicy && w.doePolicy.badgeType === "emerald") || (doeStr.includes("採用") && !doeStr.includes("非採用")),
+          doeTarget: (w.doePolicy && w.doePolicy.target) ? w.doePolicy.target : "",
+          streakYears: 0,
+          note: w._memo || "監視銘柄リストから追加",
+          isLive: !!w.isLiveGas,
+          updatedAt: w.dataDate || "監視登録値"
+        });
+      });
+
+      return list;
+    }
+
+    function getFilteredScreeningItems() {
+      if (screeningPool.length === 0) screeningPool = buildInitialScreeningPool();
+
+      const reqProg = !!document.getElementById("scrProgressiveCheck")?.checked;
+      const reqDoe = !!document.getElementById("scrDoeCheck")?.checked;
+      const reqStreak10 = !!document.getElementById("scrStreak10Check")?.checked;
+      const minYield = parseFloat(document.getElementById("scrMinYieldInput")?.value || "0") || 0;
+      const maxPer = parseFloat(document.getElementById("scrMaxPerSelect")?.value || "0") || 0;
+      const maxInvest = parseFloat(document.getElementById("scrMaxInvestSelect")?.value || "0") || 0;
+      const sectorFilter = (document.getElementById("scrSectorSelect")?.value || "").trim();
+      const sortVal = document.getElementById("scrSortSelect")?.value || "yield_desc";
+
+      const filtered = screeningPool.filter(function (item) {
+        if (reqProg && !item.isProgressive) return false;
+        if (reqDoe && !item.isDoe) return false;
+        if (reqStreak10 && Number(item.streakYears || 0) < 10) return false;
+        if (minYield > 0 && Number(item.dividendYield || 0) < minYield) return false;
+        if (maxPer > 0) {
+          if (!item.per || Number(item.per) <= 0 || Number(item.per) > maxPer) return false;
+        }
+        if (maxInvest > 0) {
+          const minInv = item.currency === "円" ? (Number(item.price || 0) * 100) : (Number(item.price || 0) * 150);
+          if (minInv <= 0 || minInv > maxInvest) return false;
+        }
+        if (sectorFilter && item.sectorCat !== sectorFilter) return false;
+        return true;
+      });
+
+      filtered.sort(function (a, b) {
+        if (sortVal === "per_asc") {
+          const pa = (a.per && a.per > 0) ? a.per : 99999;
+          const pb = (b.per && b.per > 0) ? b.per : 99999;
+          return pa - pb;
+        }
+        if (sortVal === "streak_desc") return Number(b.streakYears || 0) - Number(a.streakYears || 0);
+        if (sortVal === "invest_asc") return Number(a.price || 0) - Number(b.price || 0);
+        if (sortVal === "code_asc") return String(a.code).localeCompare(String(b.code));
+        return Number(b.dividendYield || 0) - Number(a.dividendYield || 0);
+      });
+
+      return filtered;
+    }
+
+    function renderScreeningResults() {
+      const items = getFilteredScreeningItems();
+      const countEl = document.getElementById("scrHitCount");
+      const emptyEl = document.getElementById("scrEmptyState");
+      const gridEl = document.getElementById("scrResultsGrid");
+
+      if (countEl) countEl.textContent = String(items.length);
+      if (!gridEl || !emptyEl) return;
+
+      if (items.length === 0) {
+        emptyEl.classList.remove("hidden");
+        gridEl.innerHTML = "";
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      gridEl.innerHTML = items.map(function (item) {
+        const isJpy = item.currency === "円";
+        const dec = isJpy ? 1 : 2;
+        const priceStr = Number(item.price || 0).toLocaleString("ja-JP", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        const perStr = (item.per && Number(item.per) > 0) ? (Number(item.per).toFixed(1) + "倍") : "-";
+        const yldStr = Number(item.dividendYield || 0).toFixed(2) + "%";
+        const annDivStr = Number(item.annualDividend || 0) > 0
+          ? (Number(item.annualDividend).toFixed(2).replace(/\.00$/, ".0") + item.currency)
+          : "-";
+        const minInvStr = isJpy
+          ? ("最低投資: 約" + Math.round(item.price * 100).toLocaleString() + "円")
+          : ("1株: 約" + item.price.toFixed(2) + "ドル");
+        const inWatch = isCodeInWatchlist(item.code);
+
+        return '<article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition">' +
+          '<div class="space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-1.5 mb-1">' +
+                  '<span class="bg-navy-900 text-white font-mono text-[11px] font-bold px-2 py-0.5 rounded">' + escapeHtml(item.code) + '</span>' +
+                  '<span class="text-[11px] text-slate-500">' + escapeHtml(item.sector) + '</span>' +
+                  (item.isLive ? '<span class="text-[10px] font-bold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">LIVE</span>' : '') +
+                '</div>' +
+                '<h3 class="text-base font-bold text-slate-900 truncate">' + escapeHtml(item.name) + '</h3>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="flex flex-wrap gap-1.5 text-[10px] font-bold">' +
+              (item.isProgressive ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">累進配当</span>' : '') +
+              (item.isDoe ? ('<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">DOE採用' + (item.doeTarget ? ' (' + escapeHtml(item.doeTarget) + ')' : '') + '</span>') : '') +
+              (item.streakYears >= 10 ? ('<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">' + item.streakYears + '期連続増配</span>') : '') +
+            '</div>' +
+
+            '<div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200/70">' +
+              '<div><div class="text-[10px] font-semibold text-slate-400">株価</div><div class="text-sm font-bold text-slate-900 mt-0.5">' + priceStr + '<span class="text-[10px] font-normal text-slate-500 ml-0.5">' + escapeHtml(item.currency) + '</span></div></div>' +
+              '<div><div class="text-[10px] font-semibold text-slate-400">予想PER</div><div class="text-sm font-bold text-slate-900 mt-0.5">' + perStr + '</div></div>' +
+              '<div><div class="text-[10px] font-semibold text-emerald-700">配当利回り</div><div class="text-sm font-bold text-emerald-700 mt-0.5">' + yldStr + '</div></div>' +
+            '</div>' +
+
+            '<div class="flex items-center justify-between text-[11px] text-slate-600">' +
+              '<span>年間配当: <strong class="text-slate-900">' + annDivStr + '</strong></span>' +
+              '<span>' + minInvStr + '</span>' +
+            '</div>' +
+
+            (item.note ? '<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">' + escapeHtml(item.note) + '</p>' : '') +
+          '</div>' +
+
+          '<div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">' +
+            '<span class="text-[10px] text-slate-400 truncate">' + escapeHtml(item.updatedAt) + '</span>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-code="' + escapeHtml(item.code) + '" class="scr-watch-btn inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition cursor-pointer ' +
+                (inWatch ? 'bg-amber-400 text-slate-950 border-amber-500 font-bold' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300') + '">' +
+                '<i data-lucide="star" class="w-3.5 h-3.5 ' + (inWatch ? 'fill-slate-950' : '') + '"></i>' +
+                '<span>' + (inWatch ? '監視中' : '監視') + '</span>' +
+              '</button>' +
+              '<button type="button" data-code="' + escapeHtml(item.code) + '" class="scr-detail-btn inline-flex items-center gap-1 bg-navy-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">' +
+                '<span>詳細・決算</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join("");
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function syncScreeningResultsLive() {
+      if (!getSavedGasUrl()) { openSettingsModal(); return; }
+      const candidates = getFilteredScreeningItems();
+      if (candidates.length === 0) return;
+
+      // 一度に多すぎると時間がかかるため上位15件までを一括リアルタイム検証
+      const targets = candidates.slice(0, 15);
+      const btn = document.getElementById("scrSyncLiveBtn");
+      const banner = document.getElementById("scrProgressBanner");
+      const textEl = document.getElementById("scrProgressText");
+      if (btn) btn.disabled = true;
+      banner?.classList.remove("hidden");
+
+      let okCount = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const item = targets[i];
+        if (textEl) textEl.textContent = "GASで最新株価・利回り取得中... (" + (i + 1) + " / " + targets.length + ") " + item.name + "（" + item.code + "）";
+        try {
+          const gasData = await fetchFromGas(item.code);
+          if (gasData && gasData.price) {
+            item.price = Number(gasData.price);
+            if (gasData.name) item.name = gasData.name;
+            if (gasData.per && Number(gasData.per) > 0) item.per = Number(gasData.per);
+            if (gasData.annualDividend && Number(gasData.annualDividend) > 0) item.annualDividend = Number(gasData.annualDividend);
+            if (item.annualDividend > 0 && item.price > 0) {
+              item.dividendYield = Number(((item.annualDividend / item.price) * 100).toFixed(2));
+            } else if (gasData.dividendYield && Number(gasData.dividendYield) > 0) {
+              item.dividendYield = Number(gasData.dividendYield);
+            }
+            item.isLive = true;
+            item.updatedAt = (gasData.updatedAt || "最新") + "（LIVE）";
+            okCount++;
+          }
+        } catch (err) {
+          if (err.authError) { showAlert("error", err.message); break; }
+        }
+      }
+
+      banner?.classList.add("hidden");
+      if (btn) btn.disabled = false;
+      renderScreeningResults();
+      if (okCount > 0) {
+        showAlert("info", "候補 " + okCount + " 銘柄の最新株価・配当利回り・予想PERをGASから取得し、条件で再絞り込みしました。");
+      }
+    }
+
+    async function discoverScreeningByGemini() {
+      if (!getSavedGeminiKey()) { openSettingsModal(); return; }
+      const reqProg = !!document.getElementById("scrProgressiveCheck")?.checked;
+      const reqDoe = !!document.getElementById("scrDoeCheck")?.checked;
+      const reqStreak10 = !!document.getElementById("scrStreak10Check")?.checked;
+      const minYield = parseFloat(document.getElementById("scrMinYieldInput")?.value || "0") || 0;
+      const sectorFilter = (document.getElementById("scrSectorSelect")?.value || "").trim();
+
+      const conds = [];
+      if (reqProg) conds.push("累進配当採用");
+      if (reqDoe) conds.push("DOE（株主資本配当率）採用");
+      if (reqStreak10) conds.push("10年以上連続増配");
+      if (minYield > 0) conds.push("予想配当利回り" + minYield + "%以上");
+      if (sectorFilter) conds.push("業種「" + sectorFilter + "」関連");
+
+      const existingCodes = screeningPool.map(function (s) { return s.code; }).join(", ");
+      const btn = document.getElementById("scrAiDiscoverBtn");
+      const banner = document.getElementById("scrProgressBanner");
+      const textEl = document.getElementById("scrProgressText");
+      if (btn) btn.disabled = true;
+      if (textEl) textEl.textContent = "Gemini AIに条件に合う追加候補銘柄を問い合わせ中...";
+      banner?.classList.remove("hidden");
+
+      try {
+        const prompt =
+          "日本の東証上場企業の中から、次のスクリーニング条件に合致する有力な高配当・株主還元銘柄を6社提案してください。\n" +
+          "【検索条件】" + (conds.length > 0 ? conds.join("、") : "累進配当またはDOE採用の高配当株") + "\n" +
+          "【除外コード（すでに一覧にあるため別銘柄を出すこと）】" + existingCodes + "\n" +
+          "説明文やMarkdownは一切不要で、以下のJSON配列のみ（[ から ] まで）を出力してください。\n" +
+          '[{"code":"4桁コード","name":"企業名","sector":"業種","price":2000,"per":12.0,"annualDividend":80,"isProgressive":true,"isDoe":false,"doeTarget":"","streakYears":5,"note":"還元方針の簡潔な特徴"}]';
+
+        const res = await callGemini(prompt);
+        const cleaned = res.text.replace(/```json/gi, "").replace(/```/g, "").trim();
+        const sIdx = cleaned.indexOf("[");
+        const eIdx = cleaned.lastIndexOf("]");
+        if (sIdx === -1 || eIdx === -1) throw new Error("AIから銘柄リストを取得できませんでした。");
+        const arr = JSON.parse(cleaned.slice(sIdx, eIdx + 1));
+
+        let added = 0;
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i];
+          const code = String(item.code || "").trim().toUpperCase().replace(/\.T$/i, "");
+          if (!/^[0-9]{4}$/.test(code)) continue;
+          if (screeningPool.some(function (x) { return x.code === code; })) continue;
+
+          let price = Number(item.price || 1000);
+          let per = Number(item.per || 12);
+          let annDiv = Number(item.annualDividend || 30);
+          let yld = price > 0 ? Number(((annDiv / price) * 100).toFixed(2)) : 0;
+          let isLive = false;
+          let upd = "AI提案候補";
+
+          if (getSavedGasUrl()) {
+            if (textEl) textEl.textContent = "AI候補の最新株価をGASで検証中... (" + code + " " + (item.name || "") + ")";
+            try {
+              const g = await fetchFromGas(code);
+              if (g && g.price) {
+                price = Number(g.price);
+                if (g.per && Number(g.per) > 0) per = Number(g.per);
+                if (g.annualDividend && Number(g.annualDividend) > 0) annDiv = Number(g.annualDividend);
+                if (annDiv > 0 && price > 0) yld = Number(((annDiv / price) * 100).toFixed(2));
+                else if (g.dividendYield && Number(g.dividendYield) > 0) yld = Number(g.dividendYield);
+                isLive = true;
+                upd = (g.updatedAt || "最新") + "（AI候補・LIVE）";
+              }
+            } catch (ge) {}
+          }
+
+          screeningPool.push({
+            code: code,
+            name: item.name || code,
+            sectorCat: sectorFilter || "",
+            sector: item.sector || "東証上場",
+            price: price,
+            currency: "円",
+            per: per,
+            annualDividend: annDiv,
+            dividendYield: yld,
+            isProgressive: !!item.isProgressive,
+            isDoe: !!item.isDoe,
+            doeTarget: item.doeTarget || "",
+            streakYears: Number(item.streakYears || 0),
+            note: item.note || "AI提案銘柄",
+            isLive: isLive,
+            updatedAt: upd
+          });
+          added++;
+        }
+
+        renderScreeningResults();
+        showAlert("info", "Gemini AIから新たに " + added + " 銘柄の候補を追加しました。");
+      } catch (err) {
+        showAlert("error", "AI候補検索エラー: " + err.message);
+      } finally {
+        banner?.classList.add("hidden");
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // 監視銘柄 ローカル＋スプレッドシート同期
+    // ==========================================
     function loadWatchlist() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_WATCHLIST);
@@ -889,6 +1475,7 @@
         if (Array.isArray(data.watchlist)) {
           saveWatchlist(data.watchlist);
           if (activeTab === "watchlist") renderWatchlistView();
+          if (activeTab === "screening") renderScreeningResults();
           updateToggleWatchlistButton();
         }
         setCloudSyncStatus("synced", "シート同期済" + (data.syncedAt ? " (" + data.syncedAt.slice(11) + ")" : ""));
@@ -916,6 +1503,7 @@
         }
         saveWatchlist(cloudList);
         if (activeTab === "watchlist") renderWatchlistView();
+        if (activeTab === "screening") renderScreeningResults();
         updateToggleWatchlistButton();
         setCloudSyncStatus("synced", "シート同期済" + (data.syncedAt ? " (" + data.syncedAt.slice(11) + ")" : ""));
         if (!silent) showAlert("info", "Googleスプレッドシートと同期しました（登録数: " + cloudList.length + " 件）。");
@@ -1004,29 +1592,47 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    // ==========================================
+    // 3タブ切り替え制御
+    // ==========================================
     let activeTab = "search";
     function switchTab(tabName) {
       activeTab = tabName;
       const searchView = document.getElementById("searchTabView");
+      const scrView = document.getElementById("screeningTabView");
       const watchView = document.getElementById("watchlistTabView");
+
       const searchBtn = document.getElementById("tabSearchBtn");
+      const scrBtn = document.getElementById("tabScreeningBtn");
       const watchBtn = document.getElementById("tabWatchlistBtn");
       const badge = document.getElementById("watchlistCountBadge");
 
-      if (tabName === "watchlist") {
-        searchView?.classList.add("hidden");
+      const activeCls = "inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm";
+      const idleCls = "inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60";
+
+      searchView?.classList.add("hidden");
+      scrView?.classList.add("hidden");
+      watchView?.classList.add("hidden");
+
+      if (searchBtn) searchBtn.className = idleCls;
+      if (scrBtn) scrBtn.className = idleCls;
+      if (watchBtn) watchBtn.className = idleCls;
+      if (badge) badge.className = "ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200";
+
+      if (tabName === "screening") {
+        scrView?.classList.remove("hidden");
+        if (scrBtn) scrBtn.className = activeCls;
+        screeningPool = buildInitialScreeningPool();
+        renderScreeningResults();
+      } else if (tabName === "watchlist") {
         watchView?.classList.remove("hidden");
-        if (searchBtn) searchBtn.className = "inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60";
-        if (watchBtn) watchBtn.className = "inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm";
+        if (watchBtn) watchBtn.className = activeCls;
         if (badge) badge.className = "ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-800 text-white";
         renderWatchlistView();
         syncWatchlistFromCloud(true);
       } else {
-        watchView?.classList.add("hidden");
         searchView?.classList.remove("hidden");
-        if (searchBtn) searchBtn.className = "inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm";
-        if (watchBtn) watchBtn.className = "inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60";
-        if (badge) badge.className = "ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200";
+        if (searchBtn) searchBtn.className = activeCls;
         updateToggleWatchlistButton();
       }
       if (window.lucide) window.lucide.createIcons();
@@ -1898,7 +2504,6 @@
       document.getElementById("doeDesc").textContent = doe.description || "";
       document.getElementById("doeTarget").textContent = doe.target || "-";
 
-      // 最新決算書の要約を描画
       renderEarningsSection(stock);
 
       const srcNote = document.getElementById("dividendHistorySourceNote");
@@ -2157,15 +2762,121 @@
         else { inp.type = "password"; btn.textContent = "表示"; }
       });
 
-      // タブ・監視銘柄
+      // 3タブ切り替え
       document.getElementById("tabSearchBtn")?.addEventListener("click", function () { switchTab("search"); });
+      document.getElementById("tabScreeningBtn")?.addEventListener("click", function () { switchTab("screening"); });
       document.getElementById("tabWatchlistBtn")?.addEventListener("click", function () { switchTab("watchlist"); });
-      document.getElementById("goToSearchFromEmptyBtn")?.addEventListener("click", function () {
-        switchTab("search");
-        document.getElementById("searchInput")?.focus();
-      });
+      document.getElementById("goToSearchFromEmptyBtn")?.addEventListener("click", function () { switchTab("screening"); });
       document.getElementById("syncCloudNowBtn")?.addEventListener("click", function () { syncWatchlistFromCloud(false); });
 
+      // スクリーニングイベント
+      ["scrProgressiveCheck", "scrDoeCheck", "scrStreak10Check", "scrMaxPerSelect", "scrMaxInvestSelect", "scrSectorSelect", "scrSortSelect"].forEach(function (id) {
+        document.getElementById(id)?.addEventListener("change", renderScreeningResults);
+      });
+      document.getElementById("scrMinYieldInput")?.addEventListener("input", renderScreeningResults);
+
+      document.querySelectorAll(".scr-yield-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const inp = document.getElementById("scrMinYieldInput");
+          if (inp) { inp.value = btn.getAttribute("data-yield"); renderScreeningResults(); }
+        });
+      });
+
+      document.querySelectorAll(".scr-preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const p = btn.getAttribute("data-preset");
+          const prog = document.getElementById("scrProgressiveCheck");
+          const doe = document.getElementById("scrDoeCheck");
+          const st10 = document.getElementById("scrStreak10Check");
+          const yld = document.getElementById("scrMinYieldInput");
+          const per = document.getElementById("scrMaxPerSelect");
+          const inv = document.getElementById("scrMaxInvestSelect");
+          const sec = document.getElementById("scrSectorSelect");
+          if (prog) prog.checked = false;
+          if (doe) doe.checked = false;
+          if (st10) st10.checked = false;
+          if (yld) yld.value = "";
+          if (per) per.value = "0";
+          if (inv) inv.value = "0";
+          if (sec) sec.value = "";
+
+          if (p === "prog_35") {
+            if (prog) prog.checked = true;
+            if (yld) yld.value = "3.5";
+          } else if (p === "doe_all") {
+            if (doe) doe.checked = true;
+          } else if (p === "prog_per12") {
+            if (prog) prog.checked = true;
+            if (per) per.value = "12";
+          } else if (p === "under_100k") {
+            if (inv) inv.value = "100000";
+            if (yld) yld.value = "3.0";
+          }
+          renderScreeningResults();
+        });
+      });
+
+      document.getElementById("scrResetBtn")?.addEventListener("click", function () {
+        document.getElementById("scrProgressiveCheck").checked = false;
+        document.getElementById("scrDoeCheck").checked = false;
+        document.getElementById("scrStreak10Check").checked = false;
+        document.getElementById("scrMinYieldInput").value = "";
+        document.getElementById("scrMaxPerSelect").value = "0";
+        document.getElementById("scrMaxInvestSelect").value = "0";
+        document.getElementById("scrSectorSelect").value = "";
+        renderScreeningResults();
+      });
+
+      document.getElementById("scrSyncLiveBtn")?.addEventListener("click", syncScreeningResultsLive);
+      document.getElementById("scrAiDiscoverBtn")?.addEventListener("click", discoverScreeningByGemini);
+
+      const scrGrid = document.getElementById("scrResultsGrid");
+      scrGrid?.addEventListener("click", function (e) {
+        const detailBtn = e.target.closest(".scr-detail-btn");
+        if (detailBtn) {
+          const code = detailBtn.getAttribute("data-code");
+          const inp = document.getElementById("searchInput");
+          if (inp) inp.value = code;
+          handleStockSearch(code);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const watchBtn = e.target.closest(".scr-watch-btn");
+        if (watchBtn) {
+          const code = watchBtn.getAttribute("data-code");
+          const item = screeningPool.find(function (x) { return x.code === code; });
+          if (!item) return;
+          if (isCodeInWatchlist(code)) {
+            removeFromWatchlist(code, false);
+            showAlert("info", item.name + "（" + code + "）を監視銘柄から解除しました。");
+          } else {
+            const stub = {
+              code: item.code,
+              name: item.name,
+              market: "東証プライム",
+              sector: item.sector,
+              summary: item.note || "",
+              currency: item.currency || "円",
+              price: item.price,
+              priceChange: "0.0円 (0.00%)",
+              isPriceUp: true,
+              per: item.per,
+              dividendYield: item.dividendYield,
+              annualDividend: item.annualDividend,
+              progressiveDividend: { status: item.isProgressive ? "採用" : "非採用", badgeType: item.isProgressive ? "emerald" : "slate", description: item.note || "", metric: "-" },
+              doePolicy: { status: item.isDoe ? "採用" : "非採用", badgeType: item.isDoe ? "emerald" : "slate", description: "", target: item.doeTarget || "-" },
+              dataDate: item.updatedAt || "スクリーニング登録",
+              dividendHistory: [],
+              analysis: { strengths: [], dividendSustainability: "", risks: [], catalysts: "" }
+            };
+            upsertWatchlistStock(stub, false, false);
+            showAlert("info", item.name + "（" + code + "）を監視銘柄に登録し、スプレッドシートへ保存しました。");
+          }
+          renderScreeningResults();
+        }
+      });
+
+      // 監視銘柄登録／解除トグル（詳細画面）
       document.getElementById("toggleWatchlistBtn")?.addEventListener("click", function () {
         if (!currentStock) return;
         if (isCodeInWatchlist(currentStock.code)) {
@@ -2211,7 +2922,6 @@
         if (memoInput) updateWatchlistMemo(memoInput.getAttribute("data-code"), memoInput.value);
       });
 
-      // 最新決算の再分析ボタン
       document.getElementById("reanalyzeEarningsBtn")?.addEventListener("click", function () {
         if (currentStock && currentStock.code) handleStockSearch(currentStock.code);
       });
