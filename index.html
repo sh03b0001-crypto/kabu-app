@@ -124,7 +124,7 @@
         </form>
       </div>
 
-      <!-- メインタブ切り替えバー -->
+      <!-- タブ切り替え -->
       <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div class="grid grid-cols-2 sm:inline-flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 gap-1 shrink-0">
           <button type="button" id="tabSearchBtn"
@@ -178,9 +178,7 @@
       <button type="button" id="closeAlertBtn" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
 
-    <!-- ========================================== -->
-    <!-- タブ1：銘柄検索・分析ビュー -->
-    <!-- ========================================== -->
+    <!-- タブ1：銘柄検索・分析 -->
     <div id="searchTabView" class="space-y-6">
       <div id="loadingState" class="hidden glass-card rounded-2xl p-8 sm:p-10 text-center space-y-4">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600">
@@ -318,7 +316,7 @@
           </div>
         </section>
 
-        <!-- ③ 最新決算書の要約（決算短信・業績ハイライト） -->
+        <!-- ③ 最新決算書の要約 -->
         <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-t-4 border-t-navy-900">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
@@ -343,16 +341,13 @@
             </div>
           </div>
 
-          <!-- 1行結論 -->
           <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
             <div class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-1">最新決算サマリー</div>
             <p id="earningsHeadline" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">-</p>
           </div>
 
-          <!-- 4指標カード -->
           <div id="earningsMetricsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-          <!-- 決算のポイント＆見通し・速報見出し -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200/80 space-y-2.5">
               <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
@@ -511,9 +506,7 @@
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- タブ2：監視銘柄（Googleスプレッドシート同期） -->
-    <!-- ========================================== -->
+    <!-- タブ2：監視銘柄 -->
     <div id="watchlistTabView" class="hidden space-y-5">
       <section class="glass-card rounded-2xl p-5 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -769,15 +762,9 @@
       showAlert("info", "「株配当ナビ」をアプリとしてインストールしました！");
     });
 
-    function safeGetStorage(key) {
-      try { return (localStorage.getItem(key) || "").trim(); } catch (e) { return ""; }
-    }
-    function safeSetStorage(key, val) {
-      try { localStorage.setItem(key, val); } catch (e) {}
-    }
-    function safeRemoveStorage(key) {
-      try { localStorage.removeItem(key); } catch (e) {}
-    }
+    function safeGetStorage(key) { try { return (localStorage.getItem(key) || "").trim(); } catch (e) { return ""; } }
+    function safeSetStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+    function safeRemoveStorage(key) { try { localStorage.removeItem(key); } catch (e) {} }
 
     function getSavedGasUrl() { return safeGetStorage(STORAGE_KEY_GAS_URL); }
     function getSavedGeminiKey() { return safeGetStorage(STORAGE_KEY_GEMINI_KEY); }
@@ -785,70 +772,46 @@
     function isScreenLockEnabled() { return safeGetStorage(STORAGE_KEY_LOCK_ENABLED) === "1" && !!getSavedPasscode(); }
     function getSavedSheetUrl() { return safeGetStorage(STORAGE_KEY_SHEET_URL); }
 
-    // ==========================================
-    // アプリ起動ロック画面制御
-    // ==========================================
     function updateLockHeaderButton() {
       const btn = document.getElementById("manualLockBtn");
       if (!btn) return;
-      if (isScreenLockEnabled()) {
-        btn.classList.remove("hidden");
-        btn.classList.add("inline-flex");
-      } else {
-        btn.classList.add("hidden");
-        btn.classList.remove("inline-flex");
-      }
+      if (isScreenLockEnabled()) { btn.classList.remove("hidden"); btn.classList.add("inline-flex"); }
+      else { btn.classList.add("hidden"); btn.classList.remove("inline-flex"); }
     }
 
     function showLockScreen() {
       const overlay = document.getElementById("lockScreenOverlay");
       const inp = document.getElementById("unlockPassInput");
-      const errEl = document.getElementById("unlockErrorMsg");
-      if (errEl) errEl.classList.add("hidden");
+      document.getElementById("unlockErrorMsg")?.classList.add("hidden");
       if (inp) inp.value = "";
-      if (overlay) {
-        overlay.classList.remove("hidden");
-        overlay.classList.add("flex");
-      }
+      if (overlay) { overlay.classList.remove("hidden"); overlay.classList.add("flex"); }
       setTimeout(function () { if (inp) inp.focus(); }, 100);
     }
 
     function hideLockScreen() {
       const overlay = document.getElementById("lockScreenOverlay");
-      if (overlay) {
-        overlay.classList.add("hidden");
-        overlay.classList.remove("flex");
-      }
+      if (overlay) { overlay.classList.add("hidden"); overlay.classList.remove("flex"); }
     }
 
     function checkScreenLockOnBoot() {
       updateLockHeaderButton();
       if (!isScreenLockEnabled()) return false;
-      try {
-        if (sessionStorage.getItem(SESSION_KEY_UNLOCKED) === "1") return false;
-      } catch (e) {}
+      try { if (sessionStorage.getItem(SESSION_KEY_UNLOCKED) === "1") return false; } catch (e) {}
       showLockScreen();
       return true;
     }
 
-    // ==========================================
-    // 監視銘柄 ローカル＋スプレッドシート自動同期
-    // ==========================================
     function loadWatchlist() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_WATCHLIST);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function saveWatchlist(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(list));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(list)); } catch (e) {}
       updateWatchlistBadge();
     }
 
@@ -859,23 +822,15 @@
       }) || null;
     }
 
-    function isCodeInWatchlist(code) {
-      return !!findInWatchlist(code);
-    }
+    function isCodeInWatchlist(code) { return !!findInWatchlist(code); }
 
     function setCloudSyncStatus(state, text) {
       const badge = document.getElementById("cloudSyncStatusBadge");
       const link = document.getElementById("openSpreadsheetLink");
       const sheetUrl = getSavedSheetUrl();
       if (link) {
-        if (sheetUrl) {
-          link.href = sheetUrl;
-          link.classList.remove("hidden");
-          link.classList.add("inline-flex");
-        } else {
-          link.classList.add("hidden");
-          link.classList.remove("inline-flex");
-        }
+        if (sheetUrl) { link.href = sheetUrl; link.classList.remove("hidden"); link.classList.add("inline-flex"); }
+        else { link.classList.add("hidden"); link.classList.remove("inline-flex"); }
       }
       if (!badge) return;
       if (state === "synced") {
@@ -898,8 +853,7 @@
       const gasUrl = getSavedGasUrl();
       if (!gasUrl) return null;
       const sep = gasUrl.includes("?") ? "&" : "?";
-      const passParam = encodeURIComponent(getSavedPasscode());
-      const url = gasUrl + sep + "action=getWatchlist&pass=" + passParam + "&_t=" + Date.now();
+      const url = gasUrl + sep + "action=getWatchlist&pass=" + encodeURIComponent(getSavedPasscode()) + "&_t=" + Date.now();
       const res = await fetch(url, { method: "GET", redirect: "follow" });
       if (!res.ok) throw new Error("GAS通信エラー (HTTP " + res.status + ")");
       const data = await res.json();
@@ -908,9 +862,7 @@
         err.authError = !!data.authError;
         throw err;
       }
-      if (!Array.isArray(data.watchlist)) {
-        throw new Error("GAS側がスプレッドシート同期版に更新されていません。");
-      }
+      if (!Array.isArray(data.watchlist)) throw new Error("GAS側がスプレッドシート同期版に更新されていません。");
       if (data.sheetUrl) safeSetStorage(STORAGE_KEY_SHEET_URL, data.sheetUrl);
       return data;
     }
@@ -943,7 +895,6 @@
         return data;
       } catch (err) {
         setCloudSyncStatus("error", "シート保存失敗");
-        console.warn("Cloud sync error:", err);
         return null;
       }
     }
@@ -958,28 +909,20 @@
         const data = await fetchWatchlistFromCloud();
         const cloudList = data.watchlist || [];
         const localList = loadWatchlist();
-
         if (cloudList.length === 0 && localList.length > 0) {
           const uploaded = await postWatchlistToCloud({ action: "syncAll", watchlist: localList });
-          if (uploaded && !silent) {
-            showAlert("info", "ブラウザの監視銘柄 " + localList.length + " 件をGoogleスプレッドシートへ移行・同期しました。");
-          }
+          if (uploaded && !silent) showAlert("info", "ブラウザの監視銘柄 " + localList.length + " 件をGoogleスプレッドシートへ移行・同期しました。");
           return uploaded;
         }
-
         saveWatchlist(cloudList);
         if (activeTab === "watchlist") renderWatchlistView();
         updateToggleWatchlistButton();
         setCloudSyncStatus("synced", "シート同期済" + (data.syncedAt ? " (" + data.syncedAt.slice(11) + ")" : ""));
-        if (!silent) {
-          showAlert("info", "Googleスプレッドシートと同期しました（登録数: " + cloudList.length + " 件）。");
-        }
+        if (!silent) showAlert("info", "Googleスプレッドシートと同期しました（登録数: " + cloudList.length + " 件）。");
         return data;
       } catch (err) {
         setCloudSyncStatus("error", err.authError ? "合言葉未一致" : "同期エラー");
-        if (!silent || err.authError) {
-          showAlert("warn", "スプレッドシート同期エラー: " + err.message);
-        }
+        if (!silent || err.authError) showAlert("warn", "スプレッドシート同期エラー: " + err.message);
         return null;
       }
     }
@@ -1017,10 +960,7 @@
         list.unshift(cloned);
       }
       saveWatchlist(list);
-
-      if (!skipCloudPost && getSavedGasUrl()) {
-        postWatchlistToCloud({ action: "upsert", stock: cloned });
-      }
+      if (!skipCloudPost && getSavedGasUrl()) postWatchlistToCloud({ action: "upsert", stock: cloned });
       return cloned;
     }
 
@@ -1030,9 +970,7 @@
         return String(item.code || "").trim().toUpperCase() !== norm;
       });
       saveWatchlist(list);
-      if (!skipCloudPost && getSavedGasUrl()) {
-        postWatchlistToCloud({ action: "remove", code: norm });
-      }
+      if (!skipCloudPost && getSavedGasUrl()) postWatchlistToCloud({ action: "remove", code: norm });
     }
 
     function updateWatchlistMemo(code, memoText) {
@@ -1045,9 +983,7 @@
         }
       }
       saveWatchlist(list);
-      if (getSavedGasUrl()) {
-        postWatchlistToCloud({ action: "updateMemo", code: norm, memo: String(memoText || "").trim() });
-      }
+      if (getSavedGasUrl()) postWatchlistToCloud({ action: "updateMemo", code: norm, memo: String(memoText || "").trim() });
     }
 
     function updateWatchlistBadge() {
@@ -1058,8 +994,7 @@
     function updateToggleWatchlistButton() {
       const btn = document.getElementById("toggleWatchlistBtn");
       if (!btn || !currentStock) return;
-      const saved = isCodeInWatchlist(currentStock.code);
-      if (saved) {
+      if (isCodeInWatchlist(currentStock.code)) {
         btn.className = "inline-flex items-center justify-center gap-1.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-bold px-3 py-1.5 rounded-lg border border-amber-500 transition shadow-sm cursor-pointer";
         btn.innerHTML = '<i data-lucide="star" class="w-3.5 h-3.5 fill-slate-950"></i><span>監視中（解除）</span>';
       } else {
@@ -1103,8 +1038,8 @@
       const gridEl = document.getElementById("watchlistGrid");
       const sortVal = document.getElementById("watchlistSortSelect")?.value || "added";
       updateWatchlistBadge();
-
       if (!gridEl || !emptyEl) return;
+
       if (list.length === 0) {
         emptyEl.classList.remove("hidden");
         gridEl.innerHTML = "";
@@ -1113,19 +1048,14 @@
       emptyEl.classList.add("hidden");
 
       const sorted = list.slice();
-      if (sortVal === "yield_desc") {
-        sorted.sort(function (a, b) { return Number(b.dividendYield || 0) - Number(a.dividendYield || 0); });
-      } else if (sortVal === "per_asc") {
-        sorted.sort(function (a, b) {
-          const pa = (a.per && Number(a.per) > 0) ? Number(a.per) : 99999;
-          const pb = (b.per && Number(b.per) > 0) ? Number(b.per) : 99999;
-          return pa - pb;
-        });
-      } else if (sortVal === "code_asc") {
-        sorted.sort(function (a, b) { return String(a.code || "").localeCompare(String(b.code || "")); });
-      } else {
-        sorted.sort(function (a, b) { return Number(b._addedAt || 0) - Number(a._addedAt || 0); });
-      }
+      if (sortVal === "yield_desc") sorted.sort(function (a, b) { return Number(b.dividendYield || 0) - Number(a.dividendYield || 0); });
+      else if (sortVal === "per_asc") sorted.sort(function (a, b) {
+        const pa = (a.per && Number(a.per) > 0) ? Number(a.per) : 99999;
+        const pb = (b.per && Number(b.per) > 0) ? Number(b.per) : 99999;
+        return pa - pb;
+      });
+      else if (sortVal === "code_asc") sorted.sort(function (a, b) { return String(a.code || "").localeCompare(String(b.code || "")); });
+      else sorted.sort(function (a, b) { return Number(b._addedAt || 0) - Number(a._addedAt || 0); });
 
       gridEl.innerHTML = sorted.map(function (stock) {
         const isJpy = stock.currency === "円";
@@ -1133,90 +1063,54 @@
         const priceStr = Number(stock.price || 0).toLocaleString("ja-JP", { minimumFractionDigits: dec, maximumFractionDigits: dec });
         const perStr = (stock.per !== null && stock.per !== undefined && Number(stock.per) > 0) ? (Number(stock.per).toFixed(1) + "倍") : "-";
         const yldStr = Number(stock.dividendYield || 0).toFixed(2) + "%";
-        const annDivStr = Number(stock.annualDividend || 0) > 0
-          ? (Number(stock.annualDividend).toFixed(2).replace(/\.00$/, ".0") + stock.currency)
-          : "-";
-        const chgClass = stock.isPriceUp
-          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-          : "bg-rose-50 text-rose-700 border-rose-200";
+        const annDivStr = Number(stock.annualDividend || 0) > 0 ? (Number(stock.annualDividend).toFixed(2).replace(/\.00$/, ".0") + stock.currency) : "-";
+        const chgClass = stock.isPriceUp ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200";
         const progStatus = (stock.progressiveDividend && stock.progressiveDividend.status) ? stock.progressiveDividend.status : "-";
-        const progCls = (stock.progressiveDividend && stock.progressiveDividend.badgeType === "emerald")
-          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-          : "bg-slate-100 text-slate-600 border-slate-200";
+        const progCls = (stock.progressiveDividend && stock.progressiveDividend.badgeType === "emerald") ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-600 border-slate-200";
         const doeStatus = (stock.doePolicy && stock.doePolicy.status) ? stock.doePolicy.status : "-";
-        const doeCls = (stock.doePolicy && stock.doePolicy.badgeType === "emerald")
-          ? "bg-blue-50 text-blue-700 border-blue-200"
-          : "bg-slate-100 text-slate-600 border-slate-200";
+        const doeCls = (stock.doePolicy && stock.doePolicy.badgeType === "emerald") ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-slate-100 text-slate-600 border-slate-200";
 
-        return '' +
-          '<article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition">' +
-            '<div class="space-y-3">' +
-              '<div class="flex items-start justify-between gap-2">' +
-                '<div class="min-w-0">' +
-                  '<div class="flex items-center gap-1.5 mb-1">' +
-                    '<span class="bg-navy-900 text-white font-mono text-[11px] font-bold px-2 py-0.5 rounded">' + escapeHtml(stock.code) + '</span>' +
-                    '<span class="text-[11px] text-slate-500 truncate">' + escapeHtml(stock.sector || stock.market || "") + '</span>' +
-                  '</div>' +
-                  '<h3 class="text-base font-bold text-slate-900 truncate">' + escapeHtml(stock.name) + '</h3>' +
+        return '<article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-emerald-300 transition">' +
+          '<div class="space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5 mb-1">' +
+                  '<span class="bg-navy-900 text-white font-mono text-[11px] font-bold px-2 py-0.5 rounded">' + escapeHtml(stock.code) + '</span>' +
+                  '<span class="text-[11px] text-slate-500 truncate">' + escapeHtml(stock.sector || stock.market || "") + '</span>' +
                 '</div>' +
-                '<button type="button" data-code="' + escapeHtml(stock.code) + '" title="監視銘柄から削除" class="wl-remove-btn text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition shrink-0 cursor-pointer">' +
-                  '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
-                '</button>' +
+                '<h3 class="text-base font-bold text-slate-900 truncate">' + escapeHtml(stock.name) + '</h3>' +
               '</div>' +
-
-              '<div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200/70">' +
-                '<div>' +
-                  '<div class="text-[10px] font-semibold text-slate-400">現在株価</div>' +
-                  '<div class="text-sm font-bold text-slate-900 mt-0.5">' + priceStr + '<span class="text-[10px] font-normal text-slate-500 ml-0.5">' + escapeHtml(stock.currency) + '</span></div>' +
-                '</div>' +
-                '<div>' +
-                  '<div class="text-[10px] font-semibold text-slate-400">予想PER</div>' +
-                  '<div class="text-sm font-bold text-slate-900 mt-0.5">' + perStr + '</div>' +
-                '</div>' +
-                '<div>' +
-                  '<div class="text-[10px] font-semibold text-emerald-700">配当利回り</div>' +
-                  '<div class="text-sm font-bold text-emerald-700 mt-0.5">' + yldStr + '</div>' +
-                '</div>' +
-              '</div>' +
-
-              '<div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">' +
-                '<span class="px-2 py-0.5 rounded-full border font-semibold ' + chgClass + '">' + escapeHtml(stock.priceChange || "-") + '</span>' +
-                '<span class="text-slate-600 font-medium">年間予想配当: <strong class="text-slate-900">' + annDivStr + '</strong></span>' +
-              '</div>' +
-
-              '<div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">' +
-                '<span class="px-2 py-0.5 rounded-md border ' + progCls + '">累進: ' + escapeHtml(progStatus) + '</span>' +
-                '<span class="px-2 py-0.5 rounded-md border ' + doeCls + '">DOE: ' + escapeHtml(doeStatus) + '</span>' +
-              '</div>' +
-
-              '<div>' +
-                '<input type="text" data-code="' + escapeHtml(stock.code) + '" value="' + escapeHtml(stock._memo || "") + '" placeholder="メモ（入力後に自動でシートへ保存）"' +
-                  ' class="wl-memo-input w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />' +
-              '</div>' +
+              '<button type="button" data-code="' + escapeHtml(stock.code) + '" title="監視銘柄から削除" class="wl-remove-btn text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition shrink-0 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
             '</div>' +
-
-            '<div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">' +
-              '<span class="text-[10px] text-slate-400 truncate">' + escapeHtml(stock.dataDate || "") + '</span>' +
-              '<div class="flex items-center gap-1.5 shrink-0">' +
-                '<button type="button" data-code="' + escapeHtml(stock.code) + '" title="この銘柄の株価を更新" class="wl-refresh-btn inline-flex items-center gap-1 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer">' +
-                  '<i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i>' +
-                '</button>' +
-                '<button type="button" data-code="' + escapeHtml(stock.code) + '" class="wl-open-btn inline-flex items-center gap-1 bg-navy-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">' +
-                  '<span>詳細・分析</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>' +
-                '</button>' +
-              '</div>' +
+            '<div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200/70">' +
+              '<div><div class="text-[10px] font-semibold text-slate-400">現在株価</div><div class="text-sm font-bold text-slate-900 mt-0.5">' + priceStr + '<span class="text-[10px] font-normal text-slate-500 ml-0.5">' + escapeHtml(stock.currency) + '</span></div></div>' +
+              '<div><div class="text-[10px] font-semibold text-slate-400">予想PER</div><div class="text-sm font-bold text-slate-900 mt-0.5">' + perStr + '</div></div>' +
+              '<div><div class="text-[10px] font-semibold text-emerald-700">配当利回り</div><div class="text-sm font-bold text-emerald-700 mt-0.5">' + yldStr + '</div></div>' +
             '</div>' +
-          '</article>';
+            '<div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">' +
+              '<span class="px-2 py-0.5 rounded-full border font-semibold ' + chgClass + '">' + escapeHtml(stock.priceChange || "-") + '</span>' +
+              '<span class="text-slate-600 font-medium">年間予想配当: <strong class="text-slate-900">' + annDivStr + '</strong></span>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">' +
+              '<span class="px-2 py-0.5 rounded-md border ' + progCls + '">累進: ' + escapeHtml(progStatus) + '</span>' +
+              '<span class="px-2 py-0.5 rounded-md border ' + doeCls + '">DOE: ' + escapeHtml(doeStatus) + '</span>' +
+            '</div>' +
+            '<div><input type="text" data-code="' + escapeHtml(stock.code) + '" value="' + escapeHtml(stock._memo || "") + '" placeholder="メモ（入力後に自動でシートへ保存）" class="wl-memo-input w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" /></div>' +
+          '</div>' +
+          '<div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">' +
+            '<span class="text-[10px] text-slate-400 truncate">' + escapeHtml(stock.dataDate || "") + '</span>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-code="' + escapeHtml(stock.code) + '" title="この銘柄の株価を更新" class="wl-refresh-btn inline-flex items-center gap-1 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-300 transition cursor-pointer"><i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-600"></i></button>' +
+              '<button type="button" data-code="' + escapeHtml(stock.code) + '" class="wl-open-btn inline-flex items-center gap-1 bg-navy-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer"><span>詳細・分析</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
       }).join("");
-
       if (window.lucide) window.lucide.createIcons();
     }
 
     async function refreshSingleWatchlistStock(code) {
-      if (!getSavedGasUrl()) {
-        openSettingsModal();
-        return;
-      }
+      if (!getSavedGasUrl()) { openSettingsModal(); return; }
       const target = findInWatchlist(code);
       if (!target) return;
       try {
@@ -1225,9 +1119,7 @@
           applyGasMetrics(target, gasData);
           upsertWatchlistStock(target, false, false);
           renderWatchlistView();
-          if (currentStock && currentStock.code === target.code) {
-            renderStockDashboard(JSON.parse(JSON.stringify(target)));
-          }
+          if (currentStock && currentStock.code === target.code) renderStockDashboard(JSON.parse(JSON.stringify(target)));
           showAlert("info", target.name + "（" + target.code + "）の最新株価を更新し、スプレッドシートへ保存しました。");
         }
       } catch (err) {
@@ -1236,13 +1128,9 @@
     }
 
     async function refreshAllWatchlistStocks() {
-      if (!getSavedGasUrl()) {
-        openSettingsModal();
-        return;
-      }
+      if (!getSavedGasUrl()) { openSettingsModal(); return; }
       const list = loadWatchlist();
       if (list.length === 0) return;
-
       const btn = document.getElementById("refreshAllWatchlistBtn");
       const progBanner = document.getElementById("watchlistProgressBanner");
       const progText = document.getElementById("watchlistProgressText");
@@ -1255,9 +1143,7 @@
 
       for (let i = 0; i < list.length; i++) {
         const item = list[i];
-        if (progText) {
-          progText.textContent = "最新株価を取得中... (" + (i + 1) + " / " + list.length + ") " + item.name + "（" + item.code + "）";
-        }
+        if (progText) progText.textContent = "最新株価を取得中... (" + (i + 1) + " / " + list.length + ") " + item.name + "（" + item.code + "）";
         try {
           const gasData = await fetchFromGas(item.code);
           if (gasData) {
@@ -1268,10 +1154,7 @@
           }
         } catch (err) {
           failCount++;
-          if (err.authError) {
-            showAlert("error", err.message);
-            break;
-          }
+          if (err.authError) { showAlert("error", err.message); break; }
         }
       }
 
@@ -1279,21 +1162,14 @@
         if (progText) progText.textContent = "Googleスプレッドシートへ一括保存中...";
         await postWatchlistToCloud({ action: "syncAll", watchlist: updatedItems });
       }
-
       progBanner?.classList.add("hidden");
       if (btn) btn.disabled = false;
       renderWatchlistView();
 
-      if (failCount === 0 && successCount > 0) {
-        showAlert("info", "監視銘柄 " + successCount + " 件の最新株価を更新し、スプレッドシートへ反映しました。");
-      } else if (successCount > 0) {
-        showAlert("warn", successCount + " 件を更新しました（" + failCount + " 件は取得に失敗しました）。");
-      }
+      if (failCount === 0 && successCount > 0) showAlert("info", "監視銘柄 " + successCount + " 件の最新株価を更新し、スプレッドシートへ反映しました。");
+      else if (successCount > 0) showAlert("warn", successCount + " 件を更新しました（" + failCount + " 件は取得に失敗しました）。");
     }
 
-    // ==========================================
-    // アイコン生成・ダウンロード
-    // ==========================================
     function generateAppIconDataUrl(size) {
       const canvas = document.createElement("canvas");
       canvas.width = size;
@@ -1304,30 +1180,25 @@
       bg.addColorStop(1, "#090d16");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, size, size);
-
       ctx.fillStyle = "#10b981";
       ctx.fillRect(size * 0.24, size * 0.54, size * 0.13, size * 0.20);
       ctx.fillRect(size * 0.43, size * 0.42, size * 0.13, size * 0.32);
       ctx.fillRect(size * 0.62, size * 0.28, size * 0.13, size * 0.46);
-
       ctx.fillStyle = "#facc15";
       ctx.beginPath();
       ctx.arc(size * 0.66, size * 0.66, size * 0.13, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold " + Math.round(size * 0.16) + "px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("¥", size * 0.66, size * 0.67);
-
       return canvas.toDataURL("image/png");
     }
 
     function downloadGeneratedIcon(size, filename) {
-      const dataUrl = generateAppIconDataUrl(size);
       const a = document.createElement("a");
-      a.href = dataUrl;
+      a.href = generateAppIconDataUrl(size);
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -1336,27 +1207,21 @@
 
     function setupPwaAssets() {
       try {
-        const preview = generateAppIconDataUrl(192);
         const prevEl = document.getElementById("modalAppIconPreview");
-        if (prevEl) prevEl.src = preview;
+        if (prevEl) prevEl.src = generateAppIconDataUrl(192);
       } catch (e) {}
     }
 
-    // ==========================================
-    // 共通ユーティリティ・株価＆決算要約＆AI分析
-    // ==========================================
     function getFiscalContext() {
       const now = new Date();
       const y = now.getFullYear();
       const m = now.getMonth() + 1;
       const d = now.getDate();
       const latestMarchForecastYear = m >= 4 ? y + 1 : y;
-      const startMarchYear = latestMarchForecastYear - 9;
       return {
         todayStr: y + "年" + m + "月" + d + "日",
         latestMarchForecastYear: latestMarchForecastYear,
-        startMarchYear: startMarchYear,
-        marchRangeText: startMarchYear + "/3 〜 " + latestMarchForecastYear + "/3(予)"
+        startMarchYear: latestMarchForecastYear - 9
       };
     }
 
@@ -1380,8 +1245,7 @@
         },
         earningsSummary: {
           period: "最新決算（検索または「最新決算を再分析」でGAS実データから生成）",
-          rating: "堅調",
-          ratingType: "blue",
+          rating: "堅調", ratingType: "blue",
           headline: "「検索」または右上の「最新決算を再分析」を押すと、最新の決算速報・業績推移データから決算要約を自動生成します。",
           metrics: [
             { label: "売上高", value: "検索で取得", yoy: "-" },
@@ -1439,10 +1303,7 @@
       const lockCheck = document.getElementById("screenLockCheckbox");
       const gemInput = document.getElementById("geminiKeyInput");
       if (gasInput) gasInput.value = getSavedGasUrl();
-      if (passInput) {
-        passInput.value = getSavedPasscode();
-        passInput.type = "password";
-      }
+      if (passInput) { passInput.value = getSavedPasscode(); passInput.type = "password"; }
       const toggleBtn = document.getElementById("togglePassVisibleBtn");
       if (toggleBtn) toggleBtn.textContent = "表示";
       if (lockCheck) lockCheck.checked = safeGetStorage(STORAGE_KEY_LOCK_ENABLED) === "1";
@@ -1523,4 +1384,901 @@
         label.textContent = "GAS保護中(AI未設定)";
         banner.classList.remove("hidden");
       } else if (hasGas) {
-        btn.className = "inline-flex items-center gap-1.5 bg-slate-800
+        btn.className = "inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = "合言葉未設定";
+        banner.classList.remove("hidden");
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        label.textContent = "GAS・AI未設定";
+        banner.classList.remove("hidden");
+      }
+    }
+
+    async function fetchFromGas(code) {
+      const gasUrl = getSavedGasUrl();
+      if (!gasUrl) return null;
+      const sep = gasUrl.includes("?") ? "&" : "?";
+      const url = gasUrl + sep + "code=" + encodeURIComponent(code) + "&pass=" + encodeURIComponent(getSavedPasscode()) + "&_t=" + Date.now();
+      const res = await fetch(url, { method: "GET", redirect: "follow" });
+      if (!res.ok) throw new Error("GAS通信エラー (HTTP " + res.status + ")");
+      const data = await res.json();
+      if (data.status === "error") {
+        const err = new Error(data.message || "GASデータ取得失敗");
+        err.authError = !!data.authError;
+        throw err;
+      }
+      return data;
+    }
+
+    async function callGemini(promptText) {
+      const apiKey = getSavedGeminiKey();
+      if (!apiKey) throw new Error("Gemini APIキーが未設定です。設定画面からキーを登録してください。");
+
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+      let lastError = "";
+
+      for (let i = 0; i < models.length; i++) {
+        const model = models[i];
+        const searchModes = [true, false];
+        for (let j = 0; j < searchModes.length; j++) {
+          const useSearch = searchModes[j];
+          const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
+          const payload = { contents: [{ parts: [{ text: promptText }] }], generationConfig: { temperature: 0.15 } };
+          if (useSearch) payload.tools = [{ google_search: {} }];
+
+          const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          const json = await res.json();
+          if (res.ok) {
+            const parts = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts) || [];
+            const fullText = parts.map(function (p) { return p.text || ""; }).join("\n").trim();
+            if (fullText) return { text: fullText, usedSearch: useSearch, model: model };
+          } else {
+            lastError = (json && json.error && json.error.message) ? json.error.message : ("HTTP " + res.status);
+            if (lastError.includes("API key not valid") || lastError.includes("API_KEY_INVALID")) throw new Error("Gemini APIキーが無効です: " + lastError);
+            if (lastError.includes("no longer available") || lastError.includes("not found") || res.status === 404) break;
+          }
+        }
+      }
+      throw new Error("Gemini APIエラー: " + lastError);
+    }
+
+    function extractJsonFromText(text) {
+      const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
+      const start = cleaned.indexOf("{");
+      const end = cleaned.lastIndexOf("}");
+      if (start === -1 || end === -1 || end <= start) throw new Error("AIの応答からJSONデータを抽出できませんでした。");
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+
+    function setLoadingState(isLoading, titleText) {
+      const loadingEl = document.getElementById("loadingState");
+      const dashEl = document.getElementById("dashboardContent");
+      if (!loadingEl || !dashEl) return;
+      if (isLoading) {
+        const titleEl = document.getElementById("loadingTitle");
+        if (titleText && titleEl) titleEl.textContent = titleText;
+        loadingEl.classList.remove("hidden");
+        dashEl.classList.add("opacity-40", "pointer-events-none");
+      } else {
+        loadingEl.classList.add("hidden");
+        dashEl.classList.remove("opacity-40", "pointer-events-none");
+      }
+    }
+
+    function computeStreakSummary(history) {
+      if (!Array.isArray(history) || history.length < 2) return "配当推移データ";
+      let incStreak = 0, nonCutStreak = 0;
+      for (let i = history.length - 1; i >= 1; i--) {
+        if (Number(history[i].amount || 0) > Number(history[i - 1].amount || 0) && Number(history[i - 1].amount || 0) > 0) incStreak++;
+        else break;
+      }
+      for (let j = history.length - 1; j >= 1; j--) {
+        if (Number(history[j].amount || 0) >= Number(history[j - 1].amount || 0) && Number(history[j].amount || 0) > 0) nonCutStreak++;
+        else break;
+      }
+      const total = history.length;
+      if (incStreak >= total - 1) return "直近" + total + "期すべて増配（実データ）";
+      if (incStreak >= 3) return "直近" + incStreak + "期連続増配中（実データ）";
+      if (nonCutStreak >= total - 1) return "直近" + total + "期減配なし（実データ）";
+      if (nonCutStreak >= 3) return "直近" + nonCutStreak + "期減配なし（実データ）";
+      return "過去" + total + "期の配当推移（GAS実データ）";
+    }
+
+    async function handleStockSearch(query) {
+      hideAlert();
+      switchTab("search");
+      const norm = query.trim().toUpperCase().replace(/\.T$/i, "");
+      const preset = PRESET_STOCKS[norm] ? JSON.parse(JSON.stringify(PRESET_STOCKS[norm])) : null;
+      const hasGas = !!getSavedGasUrl();
+      const hasGemini = !!getSavedGeminiKey();
+
+      setLoadingState(true, "「" + query + "」の株価・10年配当・最新決算書データを取得中...");
+
+      try {
+        let gasData = null;
+        if (hasGas) {
+          try { gasData = await fetchFromGas(norm); }
+          catch (gErr) { gasData = { _err: gErr.message, _authError: !!gErr.authError }; }
+        }
+
+        const validGas = (gasData && !gasData._err) ? gasData : null;
+        const hasGasHistory = !!(validGas && Array.isArray(validGas.dividendHistory) && validGas.dividendHistory.length >= 2);
+        const hasGasEarnings = !!(validGas && validGas.latestEarnings && (validGas.latestEarnings.flashText || validGas.latestEarnings.financeTableText));
+
+        let aiStock = null, usedSearch = false, aiModel = "";
+        if (hasGemini) {
+          const aiRes = await fetchStockAnalysisFromGemini(query, validGas);
+          aiStock = aiRes.stock;
+          usedSearch = aiRes.usedSearch;
+          aiModel = aiRes.model;
+        }
+
+        let finalStock = aiStock || preset || createEmptyStockTemplate(norm, validGas);
+        finalStock.aiUsedSearch = usedSearch;
+        finalStock.aiModel = aiModel;
+
+        if (validGas) applyGasMetrics(finalStock, validGas);
+        else if (gasData && gasData._err) showAlert(gasData._authError ? "error" : "warn", "GAS取得エラー: " + gasData._err);
+
+        if (hasGemini && !usedSearch && !hasGasHistory && !hasGasEarnings) {
+          showAlert("warn", "GASから決算・配当履歴が取得できなかったためAIの知識で補完しました。一次情報リンクからご確認ください。");
+        } else if (!hasGemini) {
+          showAlert("warn", "右上の「設定」からGemini APIキーを登録すると、最新決算書の要約とAI銘柄分析も自動表示されます。");
+        }
+
+        renderStockDashboard(finalStock);
+        upsertWatchlistStock(finalStock, true, false);
+      } catch (err) {
+        showAlert("error", err.message || "銘柄データの取得中にエラーが発生しました。");
+        if (preset) renderStockDashboard(preset);
+      } finally {
+        setLoadingState(false);
+      }
+    }
+
+    async function fetchStockAnalysisFromGemini(query, gasData) {
+      const fc = getFiscalContext();
+      let gasHint = "";
+      let earningsHint = "";
+
+      if (gasData) {
+        const unit = gasData.currency === "JPY" ? "円" : "ドル";
+        const historyText = (Array.isArray(gasData.dividendHistory) && gasData.dividendHistory.length > 0)
+          ? gasData.dividendHistory.map(function (h) { return h.year + ": " + h.amount + unit; }).join(" / ")
+          : "";
+
+        gasHint =
+          "\n【GASから取得済みの最新市場データ（必ず前提とすること）】\n" +
+          "- 証券コード: " + (gasData.code || query) + "\n" +
+          "- 銘柄名: " + (gasData.name || query) + "\n" +
+          "- 現在株価: " + gasData.price + unit + "\n" +
+          (gasData.per ? "- 会社予想PER: " + gasData.per + "倍\n" : "") +
+          (gasData.annualDividend !== null ? "- 会社予想1株配当: " + gasData.annualDividend + unit + "（予想期: " + (gasData.forecastPeriod || "最新期") + "）\n" : "") +
+          (gasData.dividendYield !== null ? "- リアルタイム配当利回り: " + gasData.dividendYield + "%\n" : "") +
+          (historyText ? "- 過去10年配当推移（実データ）: " + historyText + "\n" : "");
+
+        const er = gasData.latestEarnings;
+        if (er && (er.flashText || er.financeTableText || (er.headlines && er.headlines.length > 0))) {
+          const hlText = (er.headlines || []).map(function (h) { return "[" + (h.date || "") + "] " + (h.title || ""); }).join(" / ");
+          earningsHint =
+            "\n【GAS取得済みの最新決算書・業績実データ（earningsSummaryは必ずこれを要約すること）】\n" +
+            (er.latestDate ? "- 最新決算発表日: " + er.latestDate + "\n" : "") +
+            (er.latestTitle ? "- 最新決算速報見出し: " + er.latestTitle + "\n" : "") +
+            (hlText ? "- 直近の決算・業績修正一覧: " + hlText + "\n" : "") +
+            (er.flashText ? "- 最新決算速報本文抜粋:\n" + er.flashText + "\n" : "") +
+            (er.financeTableText ? "- 業績推移データ抜粋（単位注意・かぶたんは百万円）:\n" + er.financeTableText + "\n" : "");
+        }
+      }
+
+      const prompt =
+        "あなたは厳密な財務・決算分析を行う日本の株式アナリストです。現在日付は【" + fc.todayStr + "】です。\n" +
+        "銘柄「" + query + "」について最新決算書の要約と銘柄分析を行い、説明文やMarkdownなしで純粋なJSONのみを返してください。\n" +
+        gasHint + earningsHint +
+        "\n【厳守ルール】\n" +
+        "1. earningsSummary は上記GAS実データから売上高・営業利益・最終利益・通期予想/進捗率を読み取り整理すること（不明値は捏造せず「-」）。\n" +
+        "2. 累進配当・DOE採用状況と配当持続性を分かりやすく説明すること。\n\n" +
+        '{\n' +
+        '  "code": "証券コード",\n' +
+        '  "name": "正式な企業名",\n' +
+        '  "market": "上場市場",\n' +
+        '  "sector": "業種",\n' +
+        '  "summary": "事業内容と配当の特徴（2文以内）",\n' +
+        '  "currency": "円 または ドル",\n' +
+        '  "price": 1000.0,\n' +
+        '  "priceChange": "0.0円 (0.00%)",\n' +
+        '  "isPriceUp": true,\n' +
+        '  "minInvestmentNote": "単元株数と最低投資金額",\n' +
+        '  "per": 12.5,\n' +
+        '  "perValuation": "割安水準 / 適正水準 / プレミアム水準",\n' +
+        '  "perSubNote": "バリュエーション補足",\n' +
+        '  "dividendYield": 3.00,\n' +
+        '  "dividendRank": "高配当水準 / 好配当水準 / 成長・増配重視",\n' +
+        '  "annualDividend": 30.0,\n' +
+        '  "progressiveDividend": { "status": "採用（公式宣言） / 実質累進・連続増配 / 非採用", "badgeType": "emerald または slate", "description": "方針説明", "metric": "重視指標" },\n' +
+        '  "doePolicy": { "status": "採用（目標あり） / 非採用（配当性向基準）", "badgeType": "emerald または slate", "description": "DOE方針説明", "target": "目標値" },\n' +
+        '  "earningsSummary": {\n' +
+        '    "period": "例: 2027年3月期 第2四半期（2026年11月発表）",\n' +
+        '    "rating": "好調 / 堅調 / やや軟調 / 注意",\n' +
+        '    "ratingType": "emerald / blue / amber / rose",\n' +
+        '    "headline": "最新決算の結論（1文）",\n' +
+        '    "metrics": [\n' +
+        '      { "label": "売上高", "value": "金額", "yoy": "前年比" },\n' +
+        '      { "label": "営業利益", "value": "金額", "yoy": "前年比" },\n' +
+        '      { "label": "最終利益", "value": "金額", "yoy": "前年比" },\n' +
+        '      { "label": "通期予想 / 進捗", "value": "進捗率等", "yoy": "修正有無" }\n' +
+        '    ],\n' +
+        '    "highlights": ["ポイント1", "ポイント2", "ポイント3"],\n' +
+        '    "outlook": "通期業績の達成見通しと配当への影響（2〜3文）"\n' +
+        '  },\n' +
+        '  "streakBadgeText": "配当推移の特徴",\n' +
+        '  "dividendHistory": [{ "year": "' + fc.startMarchYear + '/3", "amount": 10.0 }, { "year": "' + fc.latestMarchForecastYear + '/3(予)", "amount": 20.0 }],\n' +
+        '  "analysis": { "strengths": ["強み1", "強み2", "強み3"], "dividendSustainability": "配当の持続性評価", "risks": ["リスク1", "リスク2", "リスク3"], "catalysts": "今後の注目ポイント" }\n' +
+        '}';
+
+      const res = await callGemini(prompt);
+      const parsed = extractJsonFromText(res.text);
+      parsed.dataDate = new Date().toLocaleString("ja-JP", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return { stock: parsed, usedSearch: res.usedSearch, model: res.model };
+    }
+
+    function applyGasMetrics(stock, gasData) {
+      if (!gasData || !gasData.price) return;
+      const isJpy = (gasData.currency === "JPY" || stock.currency === "円");
+      const unit = isJpy ? "円" : "ドル";
+      const dec = isJpy ? 1 : 2;
+
+      stock.isLiveGas = true;
+      stock.currency = unit;
+      stock.price = Number(gasData.price);
+      if (gasData.code) stock.code = gasData.code;
+      if (gasData.name && (!stock.name || stock.name === stock.code)) stock.name = gasData.name;
+
+      const chg = Number(gasData.change || 0);
+      const pct = Number(gasData.changePercent || 0);
+      const sign = chg >= 0 ? "+" : "";
+      stock.isPriceUp = chg >= 0;
+      stock.priceChange = sign + chg.toFixed(dec) + unit + " (" + sign + pct.toFixed(2) + "%)";
+      stock.minInvestmentNote = isJpy
+        ? ("単元株数: 100株（最低投資金額 約" + Math.round(stock.price * 100).toLocaleString() + "円）")
+        : ("米国株は1株から購入可能（約" + stock.price.toFixed(2) + "ドル）");
+
+      if (gasData.per !== null && gasData.per !== undefined && !isNaN(Number(gasData.per)) && Number(gasData.per) > 0) {
+        stock.per = Number(gasData.per);
+        stock.perValuation = stock.per <= 12 ? "割安水準" : (stock.per <= 20 ? "適正水準" : "プレミアム水準");
+        stock.perSubNote = "Yahoo!ファイナンス／かぶたん会社予想PERを反映";
+      }
+
+      if (gasData.annualDividend !== null && gasData.annualDividend !== undefined && Number(gasData.annualDividend) >= 0) {
+        stock.annualDividend = Number(gasData.annualDividend);
+      }
+      if (gasData.forecastPeriod) stock.forecastPeriod = gasData.forecastPeriod;
+
+      if (stock.annualDividend !== null && Number(stock.annualDividend) > 0 && stock.price > 0) {
+        stock.dividendYield = Number(((Number(stock.annualDividend) / stock.price) * 100).toFixed(2));
+      } else if (gasData.dividendYield !== null && gasData.dividendYield !== undefined && Number(gasData.dividendYield) >= 0) {
+        stock.dividendYield = Number(gasData.dividendYield);
+        stock.annualDividend = Number(((stock.price * stock.dividendYield) / 100).toFixed(dec));
+      }
+
+      stock.dividendRank = stock.dividendYield >= 3.5 ? "高配当水準" : (stock.dividendYield >= 2.5 ? "好配当水準" : "成長・増配重視");
+
+      if (Array.isArray(gasData.dividendHistory) && gasData.dividendHistory.length >= 2) {
+        stock.dividendHistory = gasData.dividendHistory;
+        stock.dividendHistorySource = gasData.dividendHistorySource || "GAS実データ取得（分割調整済）";
+        stock.streakBadgeText = computeStreakSummary(gasData.dividendHistory);
+      }
+
+      if (gasData.latestEarnings) {
+        stock.latestEarningsRaw = {
+          latestDate: gasData.latestEarnings.latestDate || "",
+          latestTitle: gasData.latestEarnings.latestTitle || "",
+          headlines: (gasData.latestEarnings.headlines || []).slice(0, 4),
+          source: gasData.latestEarnings.source || "",
+          financeUrl: gasData.latestEarnings.financeUrl || "",
+          disclosureUrl: gasData.latestEarnings.disclosureUrl || "",
+          earningsNewsUrl: gasData.latestEarnings.earningsNewsUrl || ""
+        };
+      }
+
+      stock.dataDate = (gasData.updatedAt || "最新") + "（GAS実データ取得）";
+    }
+
+    function createEmptyStockTemplate(code, gasData) {
+      const erRaw = (gasData && gasData.latestEarnings) ? gasData.latestEarnings : null;
+      return {
+        code: code,
+        name: (gasData && gasData.name) ? gasData.name : code,
+        market: /^[0-9]{4}$/.test(code) ? "東証" : "米国市場",
+        sector: "個別銘柄",
+        summary: "右上の「設定」からGemini APIキーを登録すると、最新決算書の要約・累進配当/DOE判定・AI分析が自動表示されます。",
+        dataDate: "GAS取得",
+        currency: /^[0-9]{4}$/.test(code) ? "円" : "ドル",
+        price: gasData ? gasData.price : 0,
+        priceChange: "-", isPriceUp: true, minInvestmentNote: "",
+        per: gasData ? gasData.per : null, perValuation: "-", perSubNote: "",
+        dividendYield: gasData ? (gasData.dividendYield || 0) : 0, dividendRank: "-",
+        annualDividend: gasData ? (gasData.annualDividend || 0) : 0,
+        progressiveDividend: { status: "AIキー未設定", badgeType: "slate", description: "Gemini APIキーを登録すると自動判定します。", metric: "-" },
+        doePolicy: { status: "AIキー未設定", badgeType: "slate", description: "Gemini APIキーを登録すると自動調査します。", target: "-" },
+        earningsSummary: {
+          period: (erRaw && erRaw.latestDate) ? ("最新決算速報（" + erRaw.latestDate + "）") : "AIキー未設定",
+          rating: "要AI設定", ratingType: "slate",
+          headline: (erRaw && erRaw.latestTitle) ? erRaw.latestTitle : "Gemini APIキーを設定すると最新決算書の要約が自動生成されます。",
+          metrics: [
+            { label: "売上高", value: "-", yoy: "AIキー設定で要約" },
+            { label: "営業利益", value: "-", yoy: "AIキー設定で要約" },
+            { label: "最終利益", value: "-", yoy: "AIキー設定で要約" },
+            { label: "通期予想 / 進捗", value: "-", yoy: "AIキー設定で要約" }
+          ],
+          highlights: ["設定メニューから無料のGemini APIキーを登録すると、GAS取得の最新決算データから要約を自動生成します。"],
+          outlook: "右上の「決算短信・適時開示 ↗」から一次情報を確認できます。"
+        },
+        streakBadgeText: "GAS実データ取得",
+        dividendHistory: (gasData && Array.isArray(gasData.dividendHistory) && gasData.dividendHistory.length > 0)
+          ? gasData.dividendHistory : [{ year: "直近", amount: gasData ? (gasData.annualDividend || 0) : 0 }],
+        analysis: {
+          strengths: ["設定メニューから無料のGemini APIキーを登録すると、強み・リスク分析が自動生成されます。"],
+          dividendSustainability: "Gemini APIキー設定後に再度検索すると表示されます。",
+          risks: ["現在AI分析は未取得です。"],
+          catalysts: "Gemini APIキー設定後に再度検索すると表示されます。"
+        }
+      };
+    }
+
+    async function refreshCurrentStockLive(silent) {
+      if (!currentStock) return;
+      if (!getSavedGasUrl()) { if (!silent) openSettingsModal(); return; }
+      try {
+        const gasData = await fetchFromGas(currentStock.code);
+        if (gasData) {
+          applyGasMetrics(currentStock, gasData);
+          renderStockDashboard(currentStock);
+          upsertWatchlistStock(currentStock, true, false);
+          if (!silent) showAlert("info", currentStock.name + " の最新株価・PER・過去10年配当・決算速報をGASから更新しました。");
+        }
+      } catch (e) {
+        if (!silent || e.authError) showAlert("error", "更新エラー: " + e.message);
+      }
+    }
+
+    function renderExternalLinks(code, currency) {
+      const box = document.getElementById("externalLinks");
+      if (!box) return;
+      const isJp = currency === "円" || /^[0-9]{4}$/.test(code);
+      if (isJp) {
+        box.innerHTML =
+          '<a href="https://finance.yahoo.co.jp/quote/' + encodeURIComponent(code) + '.T" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Yahoo!ファイナンス ↗</a>' +
+          '<a href="https://kabutan.jp/stock/finance?code=' + encodeURIComponent(code) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">かぶたん決算・業績 ↗</a>' +
+          '<a href="https://kabutan.jp/stock/news?code=' + encodeURIComponent(code) + '&nmode=3" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">適時開示（決算短信） ↗</a>' +
+          '<a href="https://irbank.net/' + encodeURIComponent(code) + '/dividend" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">IR BANK 配当 ↗</a>';
+      } else {
+        box.innerHTML = '<a href="https://finance.yahoo.com/quote/' + encodeURIComponent(code) + '/financials" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Yahoo Finance 決算 ↗</a>';
+      }
+    }
+
+    function renderEarningsSection(stock) {
+      const es = stock.earningsSummary || null;
+      const raw = stock.latestEarningsRaw || null;
+      const isJp = stock.currency === "円" || /^[0-9]{4}$/.test(stock.code || "");
+
+      const discLink = document.getElementById("earningsDisclosureLink");
+      if (discLink) {
+        discLink.href = (raw && raw.disclosureUrl)
+          ? raw.disclosureUrl
+          : (isJp ? ("https://kabutan.jp/stock/news?code=" + encodeURIComponent(stock.code) + "&nmode=3") : ("https://finance.yahoo.com/quote/" + encodeURIComponent(stock.code) + "/financials"));
+      }
+
+      const ratingEl = document.getElementById("earningsRatingBadge");
+      const periodEl = document.getElementById("earningsPeriodMeta");
+      const headlineEl = document.getElementById("earningsHeadline");
+      const metricsEl = document.getElementById("earningsMetricsGrid");
+      const highlightsEl = document.getElementById("earningsHighlightsList");
+      const outlookEl = document.getElementById("earningsOutlook");
+      const hlBox = document.getElementById("earningsHeadlinesBox");
+      const hlList = document.getElementById("earningsHeadlinesList");
+
+      if (!es) {
+        if (ratingEl) { ratingEl.textContent = "未取得"; ratingEl.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200"; }
+        if (periodEl) periodEl.textContent = "この銘柄は決算要約の追加前に保存されたデータです";
+        if (headlineEl) headlineEl.textContent = (raw && raw.latestTitle) ? raw.latestTitle : "右上の「最新決算を再分析」ボタンを押すと、最新決算書の要約を生成します。";
+        if (metricsEl) metricsEl.innerHTML = "";
+        if (highlightsEl) highlightsEl.innerHTML = '<li class="text-slate-500">「最新決算を再分析」ボタンを押して最新決算データを取り込んでください。</li>';
+        if (outlookEl) outlookEl.textContent = "-";
+      } else {
+        const badgeStyles = {
+          emerald: "bg-emerald-100 text-emerald-800 border-emerald-200",
+          blue: "bg-blue-100 text-blue-800 border-blue-200",
+          amber: "bg-amber-100 text-amber-800 border-amber-200",
+          rose: "bg-rose-100 text-rose-800 border-rose-200",
+          slate: "bg-slate-100 text-slate-700 border-slate-200"
+        };
+        if (ratingEl) {
+          ratingEl.textContent = es.rating || "-";
+          ratingEl.className = "px-2.5 py-0.5 rounded-full text-xs font-bold border " + (badgeStyles[es.ratingType] || badgeStyles.slate);
+        }
+        if (periodEl) periodEl.textContent = (es.period || "最新決算") + ((raw && raw.source) ? (" ｜ " + raw.source) : "");
+        if (headlineEl) headlineEl.textContent = es.headline || "-";
+
+        if (metricsEl) {
+          metricsEl.innerHTML = (Array.isArray(es.metrics) ? es.metrics : []).map(function (m) {
+            const yoyStr = String(m.yoy || "-");
+            let yoyColor = "text-slate-500";
+            if (yoyStr.includes("+") || yoyStr.includes("増") || yoyStr.includes("黒字") || yoyStr.includes("上方")) yoyColor = "text-emerald-700 font-semibold";
+            else if (yoyStr.includes("-") || yoyStr.includes("減") || yoyStr.includes("赤字") || yoyStr.includes("下方")) yoyColor = "text-rose-600 font-semibold";
+            return '<div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">' +
+              '<div class="text-[11px] font-semibold text-slate-500">' + escapeHtml(m.label || "") + '</div>' +
+              '<div class="text-sm sm:text-base font-bold text-slate-900 mt-1 break-words">' + escapeHtml(m.value || "-") + '</div>' +
+              '<div class="text-[11px] mt-1 ' + yoyColor + '">' + escapeHtml(yoyStr) + '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        if (highlightsEl) {
+          highlightsEl.innerHTML = (Array.isArray(es.highlights) ? es.highlights : []).map(function (item) {
+            return '<li class="flex items-start gap-2"><span class="text-emerald-600 font-bold mt-0.5">✓</span><span>' + escapeHtml(item) + '</span></li>';
+          }).join("");
+        }
+        if (outlookEl) outlookEl.textContent = es.outlook || "-";
+      }
+
+      if (hlBox && hlList) {
+        const headlines = (raw && Array.isArray(raw.headlines)) ? raw.headlines : [];
+        if (headlines.length > 0) {
+          hlBox.classList.remove("hidden");
+          hlList.innerHTML = headlines.map(function (h) {
+            return '<li class="flex items-start gap-2"><span class="font-mono text-[10px] text-slate-400 shrink-0 mt-0.5">' + escapeHtml(h.date || "") + '</span><span class="text-slate-700 leading-snug">' + escapeHtml(h.title || "") + '</span></li>';
+          }).join("");
+        } else {
+          hlBox.classList.add("hidden");
+          hlList.innerHTML = "";
+        }
+      }
+    }
+
+    function renderStockDashboard(stock) {
+      currentStock = stock;
+      const isJpy = stock.currency === "円";
+      const dec = isJpy ? 1 : 2;
+
+      document.getElementById("stockCodeBadge").textContent = stock.code;
+      document.getElementById("stockMarketBadge").textContent = stock.market || "-";
+      document.getElementById("stockSectorBadge").textContent = stock.sector || "-";
+      document.getElementById("stockName").textContent = stock.name;
+      document.getElementById("stockSummary").textContent = stock.summary || "";
+      document.getElementById("dataDate").textContent = stock.dataDate || "最新";
+      renderExternalLinks(stock.code, stock.currency);
+      updateToggleWatchlistButton();
+
+      const liveBadge = document.getElementById("liveSourceBadge");
+      if (liveBadge) {
+        if (stock.isLiveGas) { liveBadge.classList.remove("hidden"); liveBadge.classList.add("inline-flex"); }
+        else { liveBadge.classList.add("hidden"); liveBadge.classList.remove("inline-flex"); }
+      }
+
+      document.getElementById("stockPrice").textContent = Number(stock.price || 0).toLocaleString("ja-JP", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      document.getElementById("stockCurrency").textContent = stock.currency;
+      const chgBadge = document.getElementById("priceChangeBadge");
+      chgBadge.textContent = stock.priceChange || "-";
+      chgBadge.className = stock.isPriceUp
+        ? "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+        : "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+      document.getElementById("priceSubNote").textContent = stock.minInvestmentNote || "";
+
+      const hasPer = stock.per !== null && stock.per !== undefined && !isNaN(Number(stock.per)) && Number(stock.per) > 0;
+      document.getElementById("stockPer").textContent = hasPer ? Number(stock.per).toFixed(1) : "-";
+      document.getElementById("stockPerUnit").textContent = hasPer ? "倍" : "";
+      document.getElementById("perValuationBadge").textContent = stock.perValuation || "-";
+      document.getElementById("perSubNote").textContent = stock.perSubNote || "";
+
+      document.getElementById("dividendYield").textContent = Number(stock.dividendYield || 0).toFixed(2);
+      document.getElementById("dividendRankBadge").textContent = stock.dividendRank || "-";
+      const annDiv = Number(stock.annualDividend || 0);
+      const fpNote = stock.forecastPeriod ? "（" + escapeHtml(stock.forecastPeriod) + "期予想）" : "";
+      document.getElementById("annualDividendText").innerHTML = annDiv > 0
+        ? '1株当たり年間予想配当' + fpNote + ': <span class="font-bold text-slate-900">' + annDiv.toFixed(2).replace(/\.00$/, ".0") + stock.currency + '</span>'
+        : '1株当たり年間予想配当: <span class="text-slate-500">情報取得中</span>';
+
+      const prog = stock.progressiveDividend || {};
+      const progBadge = document.getElementById("progressiveBadge");
+      progBadge.textContent = prog.status || "-";
+      progBadge.className = prog.badgeType === "emerald"
+        ? "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0"
+        : "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0";
+      document.getElementById("progressiveDesc").textContent = prog.description || "";
+      document.getElementById("progressiveMetric").textContent = prog.metric || "-";
+
+      const doe = stock.doePolicy || {};
+      const doeBadge = document.getElementById("doeBadge");
+      doeBadge.textContent = doe.status || "-";
+      doeBadge.className = doe.badgeType === "emerald"
+        ? "px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0"
+        : "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0";
+      document.getElementById("doeDesc").textContent = doe.description || "";
+      document.getElementById("doeTarget").textContent = doe.target || "-";
+
+      // 最新決算書の要約を描画
+      renderEarningsSection(stock);
+
+      const srcNote = document.getElementById("dividendHistorySourceNote");
+      if (srcNote) srcNote.textContent = stock.dividendHistorySource || "株式分割調整後の年間配当実績および最新の会社予想（円/ドル）";
+
+      document.getElementById("consecutiveStreakBadge").innerHTML = '<i data-lucide="award" class="w-4 h-4"></i> ' + escapeHtml(stock.streakBadgeText || "配当推移");
+      renderDividendChartAndTable(stock.dividendHistory || [], stock.currency);
+
+      const aiModeEl = document.getElementById("aiModeBadge");
+      if (aiModeEl) {
+        if (stock.aiModel) {
+          aiModeEl.textContent = stock.aiUsedSearch ? "AI分析（Google検索あり）" : "AI分析（GAS実データ連携・無料枠）";
+          aiModeEl.classList.remove("hidden");
+        } else {
+          aiModeEl.classList.add("hidden");
+        }
+      }
+
+      const ai = stock.analysis || {};
+      document.getElementById("aiStrengthsList").innerHTML = (ai.strengths || []).map(function (s, i) {
+        return '<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">' + (i + 1) + '</span><span>' + escapeHtml(s) + '</span></li>';
+      }).join("");
+      document.getElementById("aiDividendSustainability").textContent = ai.dividendSustainability || "";
+      document.getElementById("aiRisksList").innerHTML = (ai.risks || []).map(function (r) {
+        return '<li class="flex items-start gap-2"><span class="text-amber-500 font-bold">•</span><span>' + escapeHtml(r) + '</span></li>';
+      }).join("");
+      document.getElementById("aiCatalysts").textContent = ai.catalysts || "";
+
+      document.getElementById("qaHistory").innerHTML = "";
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderDividendChartAndTable(history, currency) {
+      const formatDiv = function (n) {
+        const s = Number(n || 0).toFixed(2);
+        return currency === "円" ? s.replace(/0$/, "") : s;
+      };
+      const labels = history.map(function (h) { return h.year; });
+      const values = history.map(function (h) { return Number(h.amount || 0); });
+      const colors = values.map(function (v, i) {
+        if (i === 0 || v > values[i - 1]) return "#10b981";
+        if (v === values[i - 1]) return "#0ea5e9";
+        return "#f43f5e";
+      });
+
+      const canvas = document.getElementById("dividendChart");
+      if (canvas && window.Chart) {
+        const ctx = canvas.getContext("2d");
+        if (dividendChartInstance) dividendChartInstance.destroy();
+        dividendChartInstance = new Chart(ctx, {
+          type: "bar",
+          data: { labels: labels, datasets: [{ label: "年間配当 (" + currency + ")", data: values, backgroundColor: colors, borderRadius: 6, maxBarThickness: 32 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: "#f1f5f9" } }, x: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+          }
+        });
+      }
+
+      const tbody = document.getElementById("dividendTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = history.map(function (item, i) {
+        const val = Number(item.amount || 0);
+        let diffStr = "-";
+        let badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-600">基準期</span>';
+        if (i > 0) {
+          const diff = Number((val - Number(history[i - 1].amount || 0)).toFixed(2));
+          diffStr = (diff > 0 ? "+" : "") + formatDiv(diff);
+          if (diff > 0) badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700">増配</span>';
+          else if (diff === 0) badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-50 text-sky-700">維持</span>';
+          else badgeHtml = '<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700">減配</span>';
+        }
+        return '<tr><td class="py-2 px-3 font-medium text-slate-800">' + escapeHtml(item.year) + '</td><td class="py-2 px-3 text-right font-bold text-slate-900">' + formatDiv(val) + currency + '</td><td class="py-2 px-3 text-right text-slate-600">' + diffStr + '</td><td class="py-2 px-3 text-center">' + badgeHtml + '</td></tr>';
+      }).join("");
+    }
+
+    async function submitFollowUpQuestion(question) {
+      if (!currentStock) return;
+      const historyEl = document.getElementById("qaHistory");
+      const btn = document.getElementById("qaSubmitBtn");
+      if (!historyEl || !btn) return;
+
+      historyEl.insertAdjacentHTML("beforeend",
+        '<div class="bg-slate-800/80 rounded-xl p-3 text-xs sm:text-sm border border-slate-700">' +
+        '<div class="text-emerald-400 font-bold text-xs mb-1">あなた（対象: ' + escapeHtml(currentStock.name) + '）</div>' +
+        '<div>' + escapeHtml(question) + '</div></div>'
+      );
+      const loadingId = "qa-loading-" + Date.now();
+      historyEl.insertAdjacentHTML("beforeend", '<div id="' + loadingId + '" class="text-xs text-slate-400 px-2">Geminiが回答を作成中...</div>');
+      historyEl.scrollTop = historyEl.scrollHeight;
+      btn.disabled = true;
+
+      try {
+        const fc = getFiscalContext();
+        const divHist = (currentStock.dividendHistory || []).map(function (h) { return h.year + ":" + h.amount + currentStock.currency; }).join(", ");
+        const esTxt = currentStock.earningsSummary ? ("、最新決算: " + currentStock.earningsSummary.period + " / " + currentStock.earningsSummary.headline) : "";
+        const prompt = "現在日付は" + fc.todayStr + "です。銘柄「" + currentStock.name + "（" + currentStock.code + "）」（現在株価: " + currentStock.price + currentStock.currency + "、予想PER: " + (currentStock.per || "-") + "倍、予想配当利回り: " + currentStock.dividendYield + "%、過去配当推移: " + divHist + esTxt + "）について、次の質問に日本語で簡潔に回答してください。\n質問: " + question;
+        const res = await callGemini(prompt);
+        document.getElementById(loadingId)?.remove();
+        historyEl.insertAdjacentHTML("beforeend",
+          '<div class="bg-emerald-950/60 rounded-xl p-3.5 text-xs sm:text-sm border border-emerald-500/30 leading-relaxed whitespace-pre-wrap">' +
+          '<div class="text-emerald-400 font-bold text-xs mb-1">Gemini アナリスト</div>' +
+          '<div>' + escapeHtml(res.text) + '</div></div>'
+        );
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        historyEl.insertAdjacentHTML("beforeend", '<div class="bg-rose-950/60 rounded-xl p-3 text-xs text-rose-300 border border-rose-500/40">' + escapeHtml(err.message) + '</div>');
+      } finally {
+        btn.disabled = false;
+        historyEl.scrollTop = historyEl.scrollHeight;
+      }
+    }
+
+    async function testAndSaveGasUrl() {
+      const url = (document.getElementById("gasUrlInput")?.value || "").trim();
+      const pass = (document.getElementById("passcodeInput")?.value || "").trim();
+      const lockChecked = !!document.getElementById("screenLockCheckbox")?.checked;
+      const resEl = document.getElementById("gasTestResult");
+      if (!resEl) return;
+
+      if (!url.includes("script.google.com/macros/s/")) {
+        resEl.className = "rounded-xl p-3 text-xs bg-rose-50 text-rose-800 border border-rose-200";
+        resEl.textContent = "script.google.com/macros/s/.../exec の形式で入力してください。";
+        resEl.classList.remove("hidden");
+        return;
+      }
+      if (!pass) {
+        resEl.className = "rounded-xl p-3 text-xs bg-rose-50 text-rose-800 border border-rose-200";
+        resEl.textContent = "② 合言葉（コード.gsの1行目に設定したパスワード）を入力してください。";
+        resEl.classList.remove("hidden");
+        return;
+      }
+
+      resEl.className = "rounded-xl p-3 text-xs bg-slate-100 text-slate-700";
+      resEl.textContent = "GASの合言葉認証・株価＆決算取得・シート同期をテスト中...";
+      resEl.classList.remove("hidden");
+
+      try {
+        safeSetStorage(STORAGE_KEY_GAS_URL, url);
+        safeSetStorage(STORAGE_KEY_PASSCODE, pass);
+        safeSetStorage(STORAGE_KEY_LOCK_ENABLED, lockChecked ? "1" : "0");
+        try { sessionStorage.setItem(SESSION_KEY_UNLOCKED, "1"); } catch (e) {}
+
+        const data = await fetchFromGas("9432");
+        const histCount = Array.isArray(data.dividendHistory) ? data.dividendHistory.length : 0;
+        const hasEr = !!(data.latestEarnings && (data.latestEarnings.flashText || data.latestEarnings.financeTableText));
+        let syncNote = "";
+        try {
+          const syncRes = await syncWatchlistFromCloud(true);
+          if (syncRes && syncRes.sheetUrl) syncNote = " / シート同期OK（" + (syncRes.watchlist ? syncRes.watchlist.length : 0) + "件）";
+        } catch (sErr) {}
+
+        resEl.className = "rounded-xl p-3 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200";
+        resEl.textContent =
+          "GAS接続＆合言葉認証成功！NTT最新株価: " + data.price + "円 / 予想PER: " + (data.per || "-") + "倍 / " +
+          "過去配当: " + histCount + "期分 / 決算データ: " + (hasEr ? "取得OK" : "一部取得") + syncNote;
+        updateIntegrationStatusUI();
+        refreshCurrentStockLive(true);
+      } catch (err) {
+        resEl.className = "rounded-xl p-3 text-xs bg-rose-50 text-rose-800 border border-rose-200";
+        resEl.textContent = "認証・接続エラー: " + err.message;
+        updateIntegrationStatusUI();
+      }
+    }
+
+    function clearGasUrl() {
+      safeRemoveStorage(STORAGE_KEY_GAS_URL);
+      safeRemoveStorage(STORAGE_KEY_PASSCODE);
+      safeRemoveStorage(STORAGE_KEY_LOCK_ENABLED);
+      safeRemoveStorage(STORAGE_KEY_SHEET_URL);
+      const inp = document.getElementById("gasUrlInput");
+      const pInp = document.getElementById("passcodeInput");
+      const lockCheck = document.getElementById("screenLockCheckbox");
+      if (inp) inp.value = "";
+      if (pInp) pInp.value = "";
+      if (lockCheck) lockCheck.checked = false;
+      updateIntegrationStatusUI();
+      setCloudSyncStatus("local", "GAS未設定（ローカル保存）");
+    }
+
+    async function testAndSaveGeminiKey() {
+      const key = (document.getElementById("geminiKeyInput")?.value || "").trim();
+      const resEl = document.getElementById("geminiTestResult");
+      if (!resEl) return;
+      if (!key) {
+        resEl.className = "rounded-xl p-3 text-xs bg-rose-50 text-rose-800 border border-rose-200";
+        resEl.textContent = "Gemini APIキーを入力してください。";
+        resEl.classList.remove("hidden");
+        return;
+      }
+      resEl.className = "rounded-xl p-3 text-xs bg-slate-100 text-slate-700";
+      resEl.textContent = "Gemini APIキーの接続テスト中...";
+      resEl.classList.remove("hidden");
+      try {
+        safeSetStorage(STORAGE_KEY_GEMINI_KEY, key);
+        const reply = await callGemini("接続テストです。「OK」とだけ返答してください。");
+        resEl.className = "rounded-xl p-3 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200";
+        resEl.textContent = "Gemini APIキー認証成功！（モデル: " + reply.model + " / Google検索: " + (reply.usedSearch ? "有効" : "無料枠モード") + "）";
+        updateIntegrationStatusUI();
+      } catch (err) {
+        resEl.className = "rounded-xl p-3 text-xs bg-rose-50 text-rose-800 border border-rose-200";
+        resEl.textContent = err.message;
+      }
+    }
+
+    function clearGeminiKey() {
+      safeRemoveStorage(STORAGE_KEY_GEMINI_KEY);
+      const inp = document.getElementById("geminiKeyInput");
+      if (inp) inp.value = "";
+      updateIntegrationStatusUI();
+    }
+
+    function initApp() {
+      setupPwaAssets();
+      if (window.lucide) window.lucide.createIcons();
+      renderQuickChips();
+      updateIntegrationStatusUI();
+      updateWatchlistBadge();
+
+      // ロック画面
+      document.getElementById("unlockForm")?.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const entered = (document.getElementById("unlockPassInput")?.value || "").trim();
+        const errEl = document.getElementById("unlockErrorMsg");
+        if (entered && entered === getSavedPasscode()) {
+          try { sessionStorage.setItem(SESSION_KEY_UNLOCKED, "1"); } catch (ex) {}
+          hideLockScreen();
+          if (getSavedGasUrl()) { refreshCurrentStockLive(true); syncWatchlistFromCloud(true); }
+        } else if (errEl) {
+          errEl.textContent = "合言葉が違います。もう一度入力してください。";
+          errEl.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("resetLockBtn")?.addEventListener("click", function () {
+        if (window.confirm("この端末に保存された合言葉・GAS URL・ローカル監視銘柄を消去してロックを解除しますか？（スプレッドシートのデータは消えません）")) {
+          clearGasUrl();
+          safeRemoveStorage(STORAGE_KEY_WATCHLIST);
+          updateWatchlistBadge();
+          hideLockScreen();
+          openSettingsModal();
+        }
+      });
+
+      document.getElementById("manualLockBtn")?.addEventListener("click", function () {
+        try { sessionStorage.removeItem(SESSION_KEY_UNLOCKED); } catch (e) {}
+        showLockScreen();
+      });
+
+      document.getElementById("togglePassVisibleBtn")?.addEventListener("click", function () {
+        const inp = document.getElementById("passcodeInput");
+        const btn = document.getElementById("togglePassVisibleBtn");
+        if (!inp || !btn) return;
+        if (inp.type === "password") { inp.type = "text"; btn.textContent = "隠す"; }
+        else { inp.type = "password"; btn.textContent = "表示"; }
+      });
+
+      // タブ・監視銘柄
+      document.getElementById("tabSearchBtn")?.addEventListener("click", function () { switchTab("search"); });
+      document.getElementById("tabWatchlistBtn")?.addEventListener("click", function () { switchTab("watchlist"); });
+      document.getElementById("goToSearchFromEmptyBtn")?.addEventListener("click", function () {
+        switchTab("search");
+        document.getElementById("searchInput")?.focus();
+      });
+      document.getElementById("syncCloudNowBtn")?.addEventListener("click", function () { syncWatchlistFromCloud(false); });
+
+      document.getElementById("toggleWatchlistBtn")?.addEventListener("click", function () {
+        if (!currentStock) return;
+        if (isCodeInWatchlist(currentStock.code)) {
+          removeFromWatchlist(currentStock.code, false);
+          showAlert("info", currentStock.name + "（" + currentStock.code + "）を監視銘柄から解除し、スプレッドシートへ反映しました。");
+        } else {
+          upsertWatchlistStock(currentStock, false, false);
+          showAlert("info", currentStock.name + "（" + currentStock.code + "）を監視銘柄に登録し、スプレッドシートへ保存しました。");
+        }
+        updateToggleWatchlistButton();
+      });
+
+      document.getElementById("watchlistSortSelect")?.addEventListener("change", renderWatchlistView);
+      document.getElementById("refreshAllWatchlistBtn")?.addEventListener("click", refreshAllWatchlistStocks);
+
+      const wlGrid = document.getElementById("watchlistGrid");
+      wlGrid?.addEventListener("click", function (e) {
+        const openBtn = e.target.closest(".wl-open-btn");
+        if (openBtn) {
+          const saved = findInWatchlist(openBtn.getAttribute("data-code"));
+          if (saved) {
+            switchTab("search");
+            renderStockDashboard(JSON.parse(JSON.stringify(saved)));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          return;
+        }
+        const refreshBtn = e.target.closest(".wl-refresh-btn");
+        if (refreshBtn) { refreshSingleWatchlistStock(refreshBtn.getAttribute("data-code")); return; }
+        const removeBtn = e.target.closest(".wl-remove-btn");
+        if (removeBtn) {
+          const code = removeBtn.getAttribute("data-code");
+          const saved = findInWatchlist(code);
+          removeFromWatchlist(code, false);
+          renderWatchlistView();
+          if (currentStock && currentStock.code === code) updateToggleWatchlistButton();
+          if (saved) showAlert("info", saved.name + "（" + code + "）を監視銘柄から削除し、スプレッドシートへ反映しました。");
+        }
+      });
+
+      wlGrid?.addEventListener("change", function (e) {
+        const memoInput = e.target.closest(".wl-memo-input");
+        if (memoInput) updateWatchlistMemo(memoInput.getAttribute("data-code"), memoInput.value);
+      });
+
+      // 最新決算の再分析ボタン
+      document.getElementById("reanalyzeEarningsBtn")?.addEventListener("click", function () {
+        if (currentStock && currentStock.code) handleStockSearch(currentStock.code);
+      });
+
+      // 設定・モーダル
+      document.getElementById("gasStatusBtn")?.addEventListener("click", openSettingsModal);
+      document.getElementById("bannerOpenSettingsBtn")?.addEventListener("click", openSettingsModal);
+      document.getElementById("aiCardSettingsBtn")?.addEventListener("click", openSettingsModal);
+      document.getElementById("closeSettingsTopBtn")?.addEventListener("click", closeSettingsModal);
+      document.getElementById("closeSettingsBottomBtn")?.addEventListener("click", closeSettingsModal);
+
+      document.getElementById("installGuideBtn")?.addEventListener("click", openInstallModal);
+      document.getElementById("closeInstallTopBtn")?.addEventListener("click", closeInstallModal);
+      document.getElementById("closeInstallBottomBtn")?.addEventListener("click", closeInstallModal);
+
+      document.getElementById("downloadIcon192Btn")?.addEventListener("click", function () { downloadGeneratedIcon(192, "icon-192.png"); });
+      document.getElementById("downloadIcon512Btn")?.addEventListener("click", function () { downloadGeneratedIcon(512, "icon-512.png"); });
+      document.getElementById("pwaNativeInstallBtn")?.addEventListener("click", async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("pwaNativeInstallBtn")?.classList.add("hidden");
+        closeInstallModal();
+      });
+
+      document.getElementById("closeAlertBtn")?.addEventListener("click", hideAlert);
+      document.getElementById("refreshLiveBtn")?.addEventListener("click", function () { refreshCurrentStockLive(false); });
+      document.getElementById("testSaveGasBtn")?.addEventListener("click", testAndSaveGasUrl);
+      document.getElementById("clearGasBtn")?.addEventListener("click", clearGasUrl);
+      document.getElementById("testSaveGeminiBtn")?.addEventListener("click", testAndSaveGeminiKey);
+      document.getElementById("clearGeminiBtn")?.addEventListener("click", clearGeminiKey);
+
+      document.querySelectorAll(".preset-q-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { submitFollowUpQuestion(btn.getAttribute("data-preset-q")); });
+      });
+
+      document.getElementById("searchForm")?.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const q = (document.getElementById("searchInput")?.value || "").trim();
+        if (q) handleStockSearch(q);
+      });
+
+      document.getElementById("qaForm")?.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const inp = document.getElementById("qaInput");
+        const q = (inp?.value || "").trim();
+        if (q) { inp.value = ""; submitFollowUpQuestion(q); }
+      });
+
+      const initial = JSON.parse(JSON.stringify(PRESET_STOCKS["9432"]));
+      renderStockDashboard(initial);
+
+      const locked = checkScreenLockOnBoot();
+      if (!locked && getSavedGasUrl() && getSavedPasscode()) {
+        refreshCurrentStockLive(true);
+        syncWatchlistFromCloud(true);
+      } else if (!getSavedGasUrl()) {
+        setCloudSyncStatus("local", "GAS未設定（ローカル保存）");
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
