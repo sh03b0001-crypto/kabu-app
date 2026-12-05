@@ -306,6 +306,7 @@
               <span id="stkSectorBadge" class="px-2 py-0.5 text-[11px] font-medium bg-indigo-50 text-indigo-700 rounded-md">--</span>
             </div>
             <h2 id="stkName" class="text-xl font-bold text-slate-900 mt-1">--</h2>
+            <p id="stkCompanyDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed max-w-2xl hidden"></p>
           </div>
           <div class="text-right">
             <p class="text-[11px] text-slate-400">現在株価 / 基準値</p>
@@ -592,6 +593,7 @@
               <span id="etfNisaBadge" class="px-2 py-0.5 text-[11px] font-medium bg-emerald-50 text-emerald-700 rounded-md">--</span>
             </div>
             <h2 id="etfName" class="text-xl font-bold text-slate-900 mt-1">--</h2>
+            <p id="etfFundDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed max-w-2xl hidden"></p>
           </div>
           <div class="text-right">
             <p class="text-[11px] text-slate-400">現在価格 / 基準価額</p>
@@ -1310,6 +1312,7 @@ ${gasContext}
   "name": "企業名",
   "market": "東証プライム等",
   "sector": "業種",
+  "companyDescription": "この企業の主力事業・ビジネスモデル・強みを2〜3文（80〜140文字程度）で簡潔にわかりやすく説明",
   "price": 数値(円),
   "per": 数値,
   "pbr": 数値,
@@ -1362,6 +1365,7 @@ ${gasContext}
         name: g.name || ai.name || q,
         market: g.market || ai.market || "--",
         sector: g.sector || ai.sector || "--",
+        companyDescription: g.companyDescription || g.description || g.profile || ai.companyDescription || "",
         price,
         per: g.per ?? ai.per ?? null,
         pbr: g.pbr ?? ai.pbr ?? null,
@@ -1396,6 +1400,14 @@ ${gasContext}
       $("stkMarketBadge").textContent = d.market;
       $("stkSectorBadge").textContent = d.sector;
       $("stkName").textContent = d.name;
+      const descEl = $("stkCompanyDesc");
+      if (d.companyDescription) {
+        descEl.textContent = d.companyDescription;
+        descEl.classList.remove("hidden");
+      } else {
+        descEl.textContent = "";
+        descEl.classList.add("hidden");
+      }
       $("stkPrice").textContent = fmtPrice(d.price);
       $("stkUpdated").textContent = `取得: ${d.updatedAt}`;
 
@@ -1650,6 +1662,7 @@ JSON形式:
 {
   "code": "銘柄コード/ティッカー",
   "name": "ETF正式名称",
+  "fundDescription": "このETFの連動対象指数・投資対象・運用方針・主な特徴を2〜3文（80〜140文字程度）で簡潔にわかりやすく説明",
   "market": "東証 / NYSE Arca等",
   "currency": "JPY または USD",
   "nisa": "新NISA成長投資枠対象 等",
@@ -1710,6 +1723,7 @@ JSON形式:
         type: "etf",
         code: String(g.code || ai.code || q).toUpperCase(),
         name: g.name || ai.name || q,
+        fundDescription: g.fundDescription || g.description || g.overview || g.summary || ai.fundDescription || "",
         market: g.market || ai.market || (currency === "USD" ? "米国市場" : "東証ETF"),
         currency,
         nisa: g.nisa || ai.nisa || "新NISA確認要",
@@ -1744,6 +1758,14 @@ JSON形式:
       $("etfMarketBadge").textContent = d.market;
       $("etfNisaBadge").textContent = d.nisa;
       $("etfName").textContent = d.name;
+      const etfDescEl = $("etfFundDesc");
+      if (d.fundDescription) {
+        etfDescEl.textContent = d.fundDescription;
+        etfDescEl.classList.remove("hidden");
+      } else {
+        etfDescEl.textContent = "";
+        etfDescEl.classList.add("hidden");
+      }
       $("etfPrice").textContent = fmtPrice(d.price, d.currency);
       $("etfUpdated").textContent = `取得: ${d.updatedAt}`;
 
