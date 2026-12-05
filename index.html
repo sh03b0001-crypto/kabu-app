@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>株配当・ETF分析ナビ（完全版）</title>
+  <title>株配当・ETF分析ナビ</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="株配当ナビ">
@@ -33,11 +33,9 @@
   </script>
   <style>
     body { background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
-    .safe-top { padding-top: max(0.85rem, env(safe-area-inset-top)); }
+    .safe-top { padding-top: max(0.6rem, env(safe-area-inset-top)); }
     .safe-bottom { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
     .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -46,131 +44,163 @@
   <div id="lockScreenOverlay" class="fixed inset-0 z-[100] hidden items-center justify-center p-5 bg-navy-950/95 backdrop-blur-md">
     <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-navy-900 text-white p-6 text-center space-y-2">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mx-auto">
-          <i data-lucide="lock" class="w-7 h-7"></i>
-        </div>
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mx-auto"><i data-lucide="lock" class="w-7 h-7"></i></div>
         <h2 class="text-lg font-bold">株配当ナビはロック中</h2>
-        <p class="text-xs text-slate-400">自分専用の合言葉を入力してロックを解除してください</p>
+        <p class="text-xs text-slate-400">自分専用の合言葉を入力して解除してください</p>
       </div>
       <form id="unlockForm" class="p-6 space-y-4">
         <div class="space-y-1.5">
           <label for="unlockPassInput" class="block text-xs font-bold text-slate-700">合言葉（パスワード）</label>
-          <input type="password" id="unlockPassInput" autocomplete="current-password" placeholder="合言葉を入力..."
-            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="password" id="unlockPassInput" autocomplete="current-password" placeholder="合言葉を入力..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div id="unlockErrorMsg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-          <i data-lucide="unlock" class="w-4 h-4"></i><span>ロック解除</span>
-        </button>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"><i data-lucide="unlock" class="w-4 h-4"></i><span>ロック解除</span></button>
         <div class="pt-2 border-t border-slate-100 text-center">
-          <button type="button" id="resetLockBtn" class="text-[11px] text-slate-400 hover:text-rose-600 underline cursor-pointer">合言葉を忘れた場合（端末内の保存データを消去）</button>
+          <button type="button" id="resetLockBtn" class="text-[11px] text-slate-400 hover:text-rose-600 underline cursor-pointer">合言葉を忘れた場合（端末内の設定を消去）</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ヘッダー -->
-  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md safe-top">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 pt-1">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="bg-emerald-500/20 border border-emerald-500/30 p-2 rounded-xl text-emerald-400 shrink-0">
-              <i data-lucide="trending-up" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-            </div>
-            <div class="min-w-0">
-              <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">株配当・ETF分析ナビ</h1>
-              <p class="text-[11px] sm:text-xs text-slate-400 truncate">個別株・ETF・スクリーニング・シート同期</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" id="manualLockBtn" title="今すぐ画面をロック" class="hidden inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 p-2 rounded-xl cursor-pointer">
-              <i data-lucide="lock" class="w-4 h-4 text-emerald-400"></i>
-            </button>
-            <button type="button" id="gasStatusBtn" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer">
-              <span id="gasStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <span id="gasStatusLabel">設定</span>
-            </button>
-            <button type="button" id="installGuideBtn" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer">
-              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
-              <span id="installBtnText" class="hidden sm:inline">アプリ化</span>
-            </button>
+  <!-- スライドメニュー（ナビゲーションドロワー） -->
+  <div id="navDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs">
+    <aside class="w-72 max-w-[82vw] h-full bg-navy-900 text-white shadow-2xl flex flex-col border-r border-slate-800">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between safe-top">
+        <div class="flex items-center gap-2.5">
+          <div class="bg-emerald-500/20 border border-emerald-500/30 p-2 rounded-xl text-emerald-400"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+          <div>
+            <div class="text-sm font-bold">株配当・ETFナビ</div>
+            <div class="text-[11px] text-slate-400">メニューから機能を選択</div>
           </div>
         </div>
-
-        <form id="searchForm" class="flex-1 max-w-2xl">
-          <div class="relative flex items-center">
-            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none"></i>
-            <input type="text" id="searchInput" placeholder="個別株コード（例: 8593, 9432, 7203, AAPL）を入力..."
-              class="w-full bg-slate-800/90 text-white placeholder-slate-400 border border-slate-700 rounded-xl pl-11 pr-24 sm:pr-28 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
-            <button type="submit" id="searchBtn" class="absolute right-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-medium text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm">
-              <span>検索</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </form>
+        <button type="button" id="closeDrawerBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- 4タブ切り替えバー -->
-      <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-        <div class="grid grid-cols-2 sm:inline-flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 gap-1 shrink-0">
-          <button type="button" id="tabSearchBtn" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
-            <i data-lucide="search" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span>個別株分析</span>
-          </button>
-          <button type="button" id="tabEtfBtn" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
-            <i data-lucide="layers" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span>ETF分析</span>
-          </button>
-          <button type="button" id="tabScreeningBtn" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span>スクリーニング</span>
-          </button>
-          <button type="button" id="tabWatchlistBtn" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60">
-            <i data-lucide="star" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i><span>監視銘柄</span>
-            <span id="watchlistCountBadge" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">0</span>
-          </button>
-        </div>
+      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+        <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">分析・管理メニュー</div>
 
-        <div id="quickChipsWrapper" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <span class="text-xs text-slate-400 whitespace-nowrap flex items-center gap-1 shrink-0"><i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>定番株:</span>
-          <div id="quickChips" class="flex items-center gap-2"></div>
+        <button type="button" id="menuSearchBtn" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition cursor-pointer bg-emerald-600 text-white font-bold">
+          <i data-lucide="search" class="w-5 h-5 shrink-0"></i>
+          <div class="min-w-0">
+            <div class="text-sm leading-tight">個別株分析</div>
+            <div class="text-[11px] opacity-80 truncate">株価・10年配当・最新決算要約</div>
+          </div>
+        </button>
+
+        <button type="button" id="menuEtfBtn" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition cursor-pointer text-slate-200 hover:bg-slate-800 font-semibold">
+          <i data-lucide="layers" class="w-5 h-5 shrink-0 text-indigo-400"></i>
+          <div class="min-w-0">
+            <div class="text-sm leading-tight">ETF分析</div>
+            <div class="text-[11px] text-slate-400 truncate">12カ月分配・中間報告・上位10社</div>
+          </div>
+        </button>
+
+        <button type="button" id="menuScreeningBtn" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition cursor-pointer text-slate-200 hover:bg-slate-800 font-semibold">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 shrink-0 text-emerald-400"></i>
+          <div class="min-w-0">
+            <div class="text-sm leading-tight">スクリーニング</div>
+            <div class="text-[11px] text-slate-400 truncate">累進配当・DOE・利回り条件検索</div>
+          </div>
+        </button>
+
+        <button type="button" id="menuWatchlistBtn" class="w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition cursor-pointer text-slate-200 hover:bg-slate-800 font-semibold">
+          <div class="flex items-center gap-3 min-w-0">
+            <i data-lucide="star" class="w-5 h-5 shrink-0 text-amber-400"></i>
+            <div class="min-w-0">
+              <div class="text-sm leading-tight">監視銘柄</div>
+              <div class="text-[11px] text-slate-400 truncate">株・ETF一覧・シート自動同期</div>
+            </div>
+          </div>
+          <span id="drawerWatchCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700 shrink-0">0</span>
+        </button>
+
+        <div class="pt-4 mt-3 border-t border-slate-800 space-y-1.5">
+          <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">システム</div>
+          <button type="button" id="drawerSettingsBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i><span>GAS連携・合言葉・API設定</span>
+          </button>
+          <button type="button" id="drawerInstallBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer">
+            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i><span>スマホにアプリをインストール</span>
+          </button>
         </div>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- スリム1行ヘッダー -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm safe-top">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-2.5 pt-0.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="openDrawerBtn" aria-label="メニューを開く"
+          class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 px-2.5 py-2 rounded-xl transition cursor-pointer shrink-0">
+          <i data-lucide="menu" class="w-5 h-5 text-emerald-400"></i>
+          <span class="text-xs font-bold hidden sm:inline">メニュー</span>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">株配当ナビ</h1>
+          <span id="currentViewBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">個別株分析</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="manualLockBtn" title="今すぐ画面をロック" class="hidden inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 p-2 rounded-xl cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4 text-emerald-400"></i>
+        </button>
+        <button type="button" id="gasStatusBtn" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer">
+          <span id="gasStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="gasStatusLabel">設定</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
     <!-- 未設定案内バナー -->
-    <div id="gasPromoBanner" class="bg-gradient-to-r from-navy-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 border border-slate-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start sm:items-center gap-3">
-        <div class="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+    <div id="gasPromoBanner" class="bg-gradient-to-r from-navy-900 to-slate-800 text-white rounded-2xl p-4 border border-slate-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
         <div>
-          <h2 class="text-sm sm:text-base font-bold">GAS URL・合言葉・Gemini APIキーを設定してください</h2>
-          <p class="text-xs text-slate-300 mt-0.5">設定すると個別株＆ETFのリアルタイム取得・Google検索要約・シート同期が有効になります。</p>
+          <h2 class="text-sm font-bold">GAS URL・合言葉・Gemini APIキーを設定してください</h2>
+          <p class="text-xs text-slate-300 mt-0.5">設定するとリアルタイム株価・Google検索要約・シート同期が有効になります。</p>
         </div>
       </div>
-      <button type="button" id="bannerOpenSettingsBtn" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+      <button type="button" id="bannerOpenSettingsBtn" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
         <i data-lucide="settings" class="w-4 h-4"></i><span>設定を開く</span>
       </button>
     </div>
 
     <!-- 通知・エラーバナー -->
-    <div id="alertBanner" class="hidden rounded-xl p-4 border text-sm flex items-start gap-3">
-      <i data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5"></i>
+    <div id="alertBanner" class="hidden rounded-xl p-3.5 border text-xs sm:text-sm flex items-start gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
       <div class="flex-1 break-words" id="alertMessage"></div>
-      <button type="button" id="closeAlertBtn" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <button type="button" id="closeAlertBtn" class="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
 
     <!-- ========================================== -->
-    <!-- タブ1：個別株分析ビュー -->
+    <!-- 画面1：個別株分析 -->
     <!-- ========================================== -->
-    <div id="searchTabView" class="space-y-6">
-      <div id="loadingState" class="hidden glass-card rounded-2xl p-8 sm:p-10 text-center space-y-4">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600"><i data-lucide="refresh-cw" class="w-8 h-8 animate-spin"></i></div>
-        <div class="space-y-1">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900" id="loadingTitle">最新データを取得中...</h2>
-          <p class="text-xs sm:text-sm text-slate-500">GAS確定数値とGoogle検索（最新決算・中計改定）を統合して分析しています</p>
-        </div>
+    <div id="searchTabView" class="space-y-5">
+      <!-- コンパクトな個別株検索バー -->
+      <section class="glass-card rounded-2xl p-3.5 sm:p-4">
+        <form id="searchForm" class="flex gap-2">
+          <div class="relative flex-1 flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+            <input type="text" id="searchInput" placeholder="証券コード（例: 8593, 9432, 7203, AAPL）または企業名..."
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button type="submit" id="searchBtn" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <span>検索</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </section>
+
+      <div id="loadingState" class="hidden glass-card rounded-2xl p-8 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600"><i data-lucide="refresh-cw" class="w-7 h-7 animate-spin"></i></div>
+        <h2 class="text-base font-bold text-slate-900" id="loadingTitle">最新データを取得中...</h2>
+        <p class="text-xs text-slate-500">GAS確定数値とGoogle検索（最新決算・中計改定）を統合して分析しています</p>
       </div>
 
-      <div id="dashboardContent" class="space-y-6 transition-opacity duration-200">
+      <div id="dashboardContent" class="space-y-5 transition-opacity duration-200">
         <!-- 銘柄ヘッダー -->
         <section class="glass-card rounded-2xl p-5 sm:p-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -196,19 +226,19 @@
         </section>
 
         <!-- 主要指標 -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          <div class="glass-card rounded-2xl p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-2.5"><span class="text-xs sm:text-sm font-semibold text-slate-500 flex items-center gap-1.5"><i data-lucide="banknote" class="w-4 h-4 text-navy-800"></i> 現在株価</span><span id="priceChangeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">+0.0円</span></div>
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs sm:text-sm font-semibold text-slate-500 flex items-center gap-1.5"><i data-lucide="banknote" class="w-4 h-4 text-navy-800"></i> 現在株価</span><span id="priceChangeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">+0.0円</span></div>
             <div class="flex items-baseline gap-1.5"><span id="stockPrice" class="text-3xl sm:text-4xl font-bold text-slate-900">-</span><span id="stockCurrency" class="text-base font-semibold text-slate-500">円</span></div>
             <p id="priceSubNote" class="text-xs text-slate-400 mt-2"></p>
           </div>
-          <div class="glass-card rounded-2xl p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-2.5"><span class="text-xs sm:text-sm font-semibold text-slate-500 flex items-center gap-1.5"><i data-lucide="bar-chart-2" class="w-4 h-4 text-navy-800"></i> 予想PER</span><span id="perValuationBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span></div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs sm:text-sm font-semibold text-slate-500 flex items-center gap-1.5"><i data-lucide="bar-chart-2" class="w-4 h-4 text-navy-800"></i> 予想PER</span><span id="perValuationBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">-</span></div>
             <div class="flex items-baseline gap-1.5"><span id="stockPer" class="text-3xl sm:text-4xl font-bold text-slate-900">-</span><span id="stockPerUnit" class="text-base font-semibold text-slate-500">倍</span></div>
             <p id="perSubNote" class="text-xs text-slate-400 mt-2"></p>
           </div>
-          <div class="glass-card rounded-2xl p-5 sm:p-6 border-emerald-200/80 bg-gradient-to-br from-white to-emerald-50/40">
-            <div class="flex items-center justify-between mb-2.5"><span class="text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-1.5"><i data-lucide="coins" class="w-4 h-4 text-emerald-600"></i> リアルタイム配当利回り</span><span id="dividendRankBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">-</span></div>
+          <div class="glass-card rounded-2xl p-5 border-emerald-200/80 bg-gradient-to-br from-white to-emerald-50/40">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-1.5"><i data-lucide="coins" class="w-4 h-4 text-emerald-600"></i> リアルタイム配当利回り</span><span id="dividendRankBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">-</span></div>
             <div class="flex items-baseline gap-1.5"><span id="dividendYield" class="text-3xl sm:text-4xl font-bold text-emerald-700">-</span><span class="text-base font-bold text-emerald-700">%</span></div>
             <p id="annualDividendText" class="text-xs font-medium text-slate-600 mt-2"></p>
           </div>
@@ -220,11 +250,11 @@
             <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i> 株主還元方針チェック（累進配当・DOE）</h3>
             <span id="policyUpdatedBadge" class="hidden text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
               <div>
-                <div class="flex items-start justify-between gap-3 mb-3">
-                  <div><span class="text-[11px] font-semibold uppercase text-slate-400">Progressive Dividend</span><h4 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">累進配当政策（4段階判定）</h4></div>
+                <div class="flex items-start justify-between gap-3 mb-2.5">
+                  <div><span class="text-[11px] font-semibold uppercase text-slate-400">Progressive Dividend</span><h4 class="text-base font-bold text-slate-900 mt-0.5">累進配当政策（4段階判定）</h4></div>
                   <span id="progressiveBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">-</span>
                 </div>
                 <p id="progressiveDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
@@ -234,10 +264,10 @@
                 <div id="buybackRow" class="hidden flex items-center justify-between text-slate-500 gap-2"><span>自社株買い・総還元</span><span id="buybackPolicyText" class="font-semibold text-emerald-700 text-right"></span></div>
               </div>
             </div>
-            <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
               <div>
-                <div class="flex items-start justify-between gap-3 mb-3">
-                  <div><span class="text-[11px] font-semibold uppercase text-slate-400">DOE Policy</span><h4 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">DOE（株主資本配当率）採用</h4></div>
+                <div class="flex items-start justify-between gap-3 mb-2.5">
+                  <div><span class="text-[11px] font-semibold uppercase text-slate-400">DOE Policy</span><h4 class="text-base font-bold text-slate-900 mt-0.5">DOE（株主資本配当率）採用</h4></div>
                   <span id="doeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">-</span>
                 </div>
                 <p id="doeDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
@@ -251,8 +281,8 @@
         </section>
 
         <!-- 最新決算書の要約 -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-t-4 border-t-navy-900">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 border-t-4 border-t-navy-900">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="file-text" class="w-5 h-5 text-emerald-600"></i> 最新決算書の要約</h3>
@@ -274,12 +304,12 @@
             </div>
           </div>
           <div id="earningsMetricsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200/80 space-y-2.5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200/80 space-y-2">
               <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>決算書の主要ポイント</h4>
               <ul id="earningsHighlightsList" class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed"></ul>
             </div>
-            <div class="lg:col-span-5 space-y-4">
+            <div class="lg:col-span-5 space-y-3">
               <div class="bg-emerald-50/50 rounded-xl p-4 border border-emerald-200/70 space-y-1.5">
                 <h4 class="text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-1.5"><i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>通期見通し・配当への影響</h4>
                 <p id="earningsOutlook" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
@@ -290,32 +320,32 @@
               </div>
             </div>
           </div>
-          <div id="groundingSourcesBox" class="hidden pt-4 border-t border-slate-100 space-y-2">
+          <div id="groundingSourcesBox" class="hidden pt-3 border-t border-slate-100 space-y-2">
             <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i><span>AIが参照した根拠URL（Google検索）</span></div>
             <div id="groundingSourcesList" class="flex flex-wrap gap-2"></div>
           </div>
         </section>
 
         <!-- 過去10年の配当推移 -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-600"></i> 過去10年の1株当たり年間配当推移</h3>
               <p id="dividendHistorySourceNote" class="text-xs text-slate-500 mt-0.5">株式分割調整後の年間配当実績および最新の会社予想</p>
             </div>
-            <span id="consecutiveStreakBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+            <span id="consecutiveStreakBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
           </div>
           <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>増配</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500 inline-block"></span>維持</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span>減配</span>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-7 bg-slate-50/70 rounded-xl p-3 sm:p-4 border border-slate-100"><div class="relative h-64 sm:h-80 w-full"><canvas id="dividendChart"></canvas></div></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 bg-slate-50/70 rounded-xl p-3 border border-slate-100"><div class="relative h-64 sm:h-72 w-full"><canvas id="dividendChart"></canvas></div></div>
             <div class="lg:col-span-5 overflow-hidden rounded-xl border border-slate-200">
-              <div class="max-h-80 overflow-y-auto">
+              <div class="max-h-72 overflow-y-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10"><tr><th class="py-2.5 px-3 font-semibold">決算期</th><th class="py-2.5 px-3 font-semibold text-right">年間配当</th><th class="py-2.5 px-3 font-semibold text-right">前年比</th><th class="py-2.5 px-3 font-semibold text-center">判定</th></tr></thead>
+                  <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10"><tr><th class="py-2 px-3 font-semibold">決算期</th><th class="py-2 px-3 font-semibold text-right">年間配当</th><th class="py-2 px-3 font-semibold text-right">前年比</th><th class="py-2 px-3 font-semibold text-center">判定</th></tr></thead>
                   <tbody id="dividendTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
                 </table>
               </div>
@@ -327,33 +357,30 @@
         <section class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i> Geminiの銘柄分析</h3>
-            <div class="flex items-center gap-3">
-              <span id="aiModeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
-              <button type="button" id="aiCardSettingsBtn" class="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer"><i data-lucide="key" class="w-3.5 h-3.5"></i><span>API設定</span></button>
-            </div>
+            <span id="aiModeBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hidden"></span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            <div class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-emerald-500"><h4 class="font-bold text-slate-900 mb-3 text-sm sm:text-base">投資魅力・強み</h4><ul id="aiStrengthsList" class="space-y-2.5 text-xs sm:text-sm text-slate-600"></ul></div>
-            <div class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-navy-800"><h4 class="font-bold text-slate-900 mb-3 text-sm sm:text-base">配当の持続性・財務健全性</h4><p id="aiDividendSustainability" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p></div>
-            <div class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-amber-500"><h4 class="font-bold text-slate-900 mb-3 text-sm sm:text-base">リスク要因・注意点</h4><ul id="aiRisksList" class="space-y-2.5 text-xs sm:text-sm text-slate-600"></ul></div>
-            <div class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-blue-500"><h4 class="font-bold text-slate-900 mb-3 text-sm sm:text-base">今後の注目ポイント</h4><p id="aiCatalysts" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 border-t-4 border-t-emerald-500"><h4 class="font-bold text-slate-900 mb-2.5 text-sm sm:text-base">投資魅力・強み</h4><ul id="aiStrengthsList" class="space-y-2 text-xs sm:text-sm text-slate-600"></ul></div>
+            <div class="glass-card rounded-2xl p-5 border-t-4 border-t-navy-800"><h4 class="font-bold text-slate-900 mb-2.5 text-sm sm:text-base">配当の持続性・財務健全性</h4><p id="aiDividendSustainability" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p></div>
+            <div class="glass-card rounded-2xl p-5 border-t-4 border-t-amber-500"><h4 class="font-bold text-slate-900 mb-2.5 text-sm sm:text-base">リスク要因・注意点</h4><ul id="aiRisksList" class="space-y-2 text-xs sm:text-sm text-slate-600"></ul></div>
+            <div class="glass-card rounded-2xl p-5 border-t-4 border-t-blue-500"><h4 class="font-bold text-slate-900 mb-2.5 text-sm sm:text-base">今後の注目ポイント</h4><p id="aiCatalysts" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p></div>
           </div>
 
           <!-- 個別株深掘りチャット -->
-          <div class="glass-card rounded-2xl p-5 sm:p-6 bg-slate-900 text-white border-slate-800">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-              <div><h4 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="message-square-plus" class="w-5 h-5 text-emerald-400"></i>表示中の銘柄についてGeminiに深掘り質問</h4></div>
+          <div class="glass-card rounded-2xl p-5 bg-slate-900 text-white border-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h4 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="message-square-plus" class="w-5 h-5 text-emerald-400"></i>表示中の銘柄についてGeminiに深掘り質問</h4>
               <label class="inline-flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs cursor-pointer self-start"><input type="checkbox" id="qaUseSearchCheck" checked class="w-3.5 h-3.5 accent-emerald-500 rounded" /><span class="text-slate-200 font-semibold">Google検索を使う</span></label>
             </div>
-            <div class="flex flex-wrap gap-1.5 mb-4">
-              <button type="button" data-preset-q="最新決算の内容を踏まえ、今後の業績で注意すべきポイントは何ですか？" class="preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">最新決算の注意点は？</button>
-              <button type="button" data-preset-q="新NISAの成長投資枠で長期保有するメリットと注意点は？" class="preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">新NISA向き？</button>
-              <button type="button" data-preset-q="今後の減配リスクはどの程度ありますか？財務面から教えてください。" class="preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">減配リスクは？</button>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <button type="button" data-preset-q="最新決算の内容を踏まえ、今後の業績で注意すべきポイントは何ですか？" class="preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">最新決算の注意点は？</button>
+              <button type="button" data-preset-q="新NISAの成長投資枠で長期保有するメリットと注意点は？" class="preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">新NISA向き？</button>
+              <button type="button" data-preset-q="今後の減配リスクはどの程度ありますか？財務面から教えてください。" class="preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">減配リスクは？</button>
             </div>
-            <div id="qaHistory" class="space-y-3 mb-4 max-h-72 overflow-y-auto empty:hidden"></div>
+            <div id="qaHistory" class="space-y-3 mb-3 max-h-72 overflow-y-auto empty:hidden"></div>
             <form id="qaForm" class="flex gap-2">
               <input type="text" id="qaInput" placeholder="例：最新決算の増益要因は一過性ですか？" class="flex-1 bg-slate-800 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="submit" id="qaSubmitBtn" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0"><span>質問</span><i data-lucide="send" class="w-4 h-4"></i></button>
+              <button type="submit" id="qaSubmitBtn" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer"><span>質問</span><i data-lucide="send" class="w-4 h-4"></i></button>
             </form>
           </div>
         </section>
@@ -361,43 +388,29 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- タブ2：ETF分析ビュー（新設） -->
+    <!-- 画面2：ETF分析 -->
     <!-- ========================================== -->
-    <div id="etfTabView" class="hidden space-y-6">
-      <!-- ETF検索パネル -->
-      <section class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-indigo-600 space-y-4">
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i> ETF銘柄検索・分配金＆構成銘柄分析</h2>
-          <p class="text-xs text-slate-500 mt-0.5">日本ETF（4桁コード）と米国ETF（ティッカー）の過去12カ月分配金・決算/中間報告要約・構成銘柄上位10社を表示します</p>
-        </div>
+    <div id="etfTabView" class="hidden space-y-5">
+      <section class="glass-card rounded-2xl p-4 border-t-4 border-t-indigo-600">
         <form id="etfSearchForm" class="flex gap-2">
           <div class="relative flex-1 flex items-center">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
             <input type="text" id="etfSearchInput" placeholder="ETFコード（例: 1489, 2865, 2558, VYM, JEPQ, SCHD）..."
-              class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" id="etfSearchBtn" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+          <button type="submit" id="etfSearchBtn" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer">
             <span>ETF検索</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-          <span class="text-xs text-slate-500 font-semibold whitespace-nowrap shrink-0">定番ETF:</span>
-          <div id="etfQuickChips" class="flex items-center gap-1.5"></div>
-        </div>
       </section>
 
-      <!-- ETFローディング -->
-      <div id="etfLoadingState" class="hidden glass-card rounded-2xl p-8 sm:p-10 text-center space-y-4">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600"><i data-lucide="refresh-cw" class="w-8 h-8 animate-spin"></i></div>
-        <div class="space-y-1">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900" id="etfLoadingTitle">ETFデータを取得中...</h2>
-          <p class="text-xs sm:text-sm text-slate-500">GASで価格・過去12カ月分配実績を取得し、Geminiで決算/中間報告と構成銘柄上位10社を調査しています</p>
-        </div>
+      <div id="etfLoadingState" class="hidden glass-card rounded-2xl p-8 text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600"><i data-lucide="refresh-cw" class="w-7 h-7 animate-spin"></i></div>
+        <h2 class="text-base font-bold text-slate-900" id="etfLoadingTitle">ETFデータを取得中...</h2>
+        <p class="text-xs text-slate-500">GASで過去12カ月分配実績を取得し、Geminiで決算/中間報告と構成銘柄上位10社を調査しています</p>
       </div>
 
-      <!-- ETFダッシュボード -->
-      <div id="etfDashboardContent" class="space-y-6 transition-opacity duration-200">
-        <!-- ETFヘッダー -->
+      <div id="etfDashboardContent" class="space-y-5 transition-opacity duration-200">
         <section class="glass-card rounded-2xl p-5 sm:p-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -424,7 +437,7 @@
         </section>
 
         <!-- ETF主要4指標 -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div class="glass-card rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between gap-1 mb-2"><span class="text-xs font-semibold text-slate-500">現在価格</span><span id="etfPriceChangeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">+0.0</span></div>
             <div class="flex items-baseline gap-1"><span id="etfPrice" class="text-2xl sm:text-3xl font-bold text-slate-900">-</span><span id="etfCurrency" class="text-sm font-semibold text-slate-500">円</span></div>
@@ -447,24 +460,22 @@
           </div>
         </section>
 
-        <!-- ETF 過去12カ月分の分配金推移（分配がある月だけ表示） -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <!-- ETF 過去12カ月分配金推移（分配がある月のみ表示） -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="calendar-days" class="w-5 h-5 text-indigo-600"></i> 過去12カ月分の分配金推移（分配発生月のみ）</h3>
               <p id="etfDivSourceNote" class="text-xs text-slate-500 mt-0.5">直近12カ月で分配金が支払われた月のみを抽出して表示しています</p>
             </div>
-            <span id="etfDivCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+            <span id="etfDivCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
           </div>
-          <div id="etfNoDivNotice" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-5 text-center text-xs sm:text-sm text-slate-600">
-            直近12カ月間の分配実績が確認されませんでした（無分配型ETFまたは新規上場銘柄の可能性があります）。
-          </div>
-          <div id="etfDivChartContainer" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-7 bg-slate-50/70 rounded-xl p-3 sm:p-4 border border-slate-100"><div class="relative h-64 sm:h-72 w-full"><canvas id="etfDividendChart"></canvas></div></div>
+          <div id="etfNoDivNotice" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-5 text-center text-xs sm:text-sm text-slate-600">直近12カ月間の分配実績が確認されませんでした。</div>
+          <div id="etfDivChartContainer" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 bg-slate-50/70 rounded-xl p-3 border border-slate-100"><div class="relative h-64 sm:h-72 w-full"><canvas id="etfDividendChart"></canvas></div></div>
             <div class="lg:col-span-5 overflow-hidden rounded-xl border border-slate-200">
               <div class="max-h-72 overflow-y-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                  <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10"><tr><th class="py-2.5 px-3 font-semibold">分配月</th><th class="py-2.5 px-3 font-semibold">権利落ち日</th><th class="py-2.5 px-3 font-semibold text-right">1口分配金</th></tr></thead>
+                  <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10"><tr><th class="py-2 px-3 font-semibold">分配月</th><th class="py-2 px-3 font-semibold">権利落ち日</th><th class="py-2 px-3 font-semibold text-right">1口分配金</th></tr></thead>
                   <tbody id="etfDividendTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
                 </table>
               </div>
@@ -472,9 +483,9 @@
           </div>
         </section>
 
-        <!-- ETF 決算書・中間報告（運用報告書）の要約 -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-t-4 border-t-indigo-600">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <!-- ETF 決算書・中間報告の要約 -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4 border-t-4 border-t-indigo-600">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="file-text" class="w-5 h-5 text-indigo-600"></i> 決算書・中間報告（運用状況）の要約</h3>
@@ -491,23 +502,23 @@
             <div class="text-[11px] font-bold text-indigo-700 uppercase mb-1">最新決算・中間報告サマリー</div>
             <p id="etfReportHeadline" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">-</p>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200/80 space-y-2.5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200/80 space-y-2">
               <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="check-square" class="w-4 h-4 text-indigo-600"></i>運用実績・決算の主要ポイント</h4>
               <ul id="etfReportHighlightsList" class="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed"></ul>
             </div>
-            <div class="lg:col-span-5 space-y-4">
+            <div class="lg:col-span-5 space-y-3">
               <div class="bg-emerald-50/50 rounded-xl p-4 border border-emerald-200/70 space-y-1.5">
                 <h4 class="text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-1.5"><i data-lucide="coins" class="w-4 h-4 text-emerald-600"></i>今後の分配金・運用見通し</h4>
                 <p id="etfReportOutlook" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
               </div>
               <div id="etfDisclosuresBox" class="hidden bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2">
-                <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i data-lucide="newspaper" class="w-3.5 h-3.5 text-slate-600"></i>直近の決算・分配開示（GAS取得）</h4>
+                <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5"><i data-lucide="newspaper" class="w-3.5 h-3.5 text-slate-600"></i>直近の決算・分配開示（GAS）</h4>
                 <ul id="etfDisclosuresList" class="space-y-1.5 text-xs text-slate-600"></ul>
               </div>
             </div>
           </div>
-          <div id="etfSourcesBox" class="hidden pt-4 border-t border-slate-100 space-y-2">
+          <div id="etfSourcesBox" class="hidden pt-3 border-t border-slate-100 space-y-2">
             <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-indigo-600"></i><span>AIが参照した根拠URL（Google検索）</span></div>
             <div id="etfSourcesList" class="flex flex-wrap gap-2"></div>
           </div>
@@ -515,7 +526,7 @@
 
         <!-- ETF 構成銘柄 上位10社 -->
         <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="pie-chart" class="w-5 h-5 text-indigo-600"></i> 構成銘柄 上位10社</h3>
               <p id="etfHoldingsAsOf" class="text-xs text-slate-500 mt-0.5">最新の月次レポート・ファクトシート基準</p>
@@ -525,48 +536,41 @@
           <div id="etfHoldingsNoteBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-600"></div>
           <div id="etfHoldingsTableWrap" class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead class="bg-slate-100 text-slate-700">
-                <tr>
-                  <th class="py-2.5 px-3 font-semibold w-12 text-center">#</th>
-                  <th class="py-2.5 px-3 font-semibold">銘柄名</th>
-                  <th class="py-2.5 px-3 font-semibold hidden sm:table-cell">業種 / セクター</th>
-                  <th class="py-2.5 px-3 font-semibold text-right w-36">構成比率</th>
-                </tr>
-              </thead>
+              <thead class="bg-slate-100 text-slate-700"><tr><th class="py-2 px-3 font-semibold w-10 text-center">#</th><th class="py-2 px-3 font-semibold">銘柄名</th><th class="py-2 px-3 font-semibold hidden sm:table-cell">業種 / セクター</th><th class="py-2 px-3 font-semibold text-right w-36">構成比率</th></tr></thead>
               <tbody id="etfHoldingsBody" class="divide-y divide-slate-100 bg-white"></tbody>
             </table>
           </div>
         </section>
 
         <!-- ETF深掘りチャット -->
-        <section class="glass-card rounded-2xl p-5 sm:p-6 bg-slate-900 text-white border-slate-800">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+        <section class="glass-card rounded-2xl p-5 bg-slate-900 text-white border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <h4 class="font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="message-square-plus" class="w-5 h-5 text-indigo-400"></i>表示中のETFについてGeminiに深掘り質問</h4>
             <label class="inline-flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs cursor-pointer self-start"><input type="checkbox" id="etfQaUseSearchCheck" checked class="w-3.5 h-3.5 accent-indigo-500 rounded" /><span class="text-slate-200 font-semibold">Google検索を使う</span></label>
           </div>
-          <div class="flex flex-wrap gap-1.5 mb-4">
-            <button type="button" data-etf-q="このETFの分配金の安定性と、タコ足分配（元本払戻）のリスクはありますか？" class="etf-preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">分配金の安定性は？</button>
-            <button type="button" data-etf-q="類似の高配当ETFと比較したときの強みと弱み、信託報酬の妥当性を教えてください。" class="etf-preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">他ETFとの比較</button>
-            <button type="button" data-etf-q="新NISAの成長投資枠で長期保有する際の注意点（二重課税や為替リスクなど）は？" class="etf-preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700">新NISAの注意点は？</button>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-etf-q="このETFの分配金の安定性と、タコ足分配（元本払戻）のリスクはありますか？" class="etf-preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">分配金の安定性は？</button>
+            <button type="button" data-etf-q="類似の高配当ETFと比較したときの強みと弱み、信託報酬の妥当性を教えてください。" class="etf-preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">他ETFとの比較</button>
+            <button type="button" data-etf-q="新NISAの成長投資枠で長期保有する際の注意点（二重課税や為替リスクなど）は？" class="etf-preset-q-btn text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 cursor-pointer">新NISAの注意点は？</button>
           </div>
-          <div id="etfQaHistory" class="space-y-3 mb-4 max-h-72 overflow-y-auto empty:hidden"></div>
+          <div id="etfQaHistory" class="space-y-3 mb-3 max-h-72 overflow-y-auto empty:hidden"></div>
           <form id="etfQaForm" class="flex gap-2">
             <input type="text" id="etfQaInput" placeholder="例：直近の銘柄入れ替えで組み入れられた注目銘柄は？" class="flex-1 bg-slate-800 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="submit" id="etfQaSubmitBtn" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0"><span>質問</span><i data-lucide="send" class="w-4 h-4"></i></button>
+            <button type="submit" id="etfQaSubmitBtn" class="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer"><span>質問</span><i data-lucide="send" class="w-4 h-4"></i></button>
           </form>
         </section>
       </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- タブ3：スクリーニング検索ビュー -->
+    <!-- 画面3：スクリーニング -->
     <!-- ========================================== -->
     <div id="screeningTabView" class="hidden space-y-5">
-      <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-t-4 border-t-emerald-600">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+      <section class="glass-card rounded-2xl p-5 space-y-4 border-t-4 border-t-emerald-600">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i> 配当・株主還元スクリーニング検索</h2>
-            <p class="text-xs text-slate-500 mt-0.5">条件絞り込み＋Google検索での新規導入株発掘＋GAS実数値での厳密検証</p>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i> 配当・株主還元スクリーニング</h2>
+            <p class="text-xs text-slate-500 mt-0.5">累進配当・DOE・利回り条件での絞り込み＋Google検索発掘＋GAS厳密検証</p>
           </div>
           <button type="button" id="scrResetBtn" class="self-start sm:self-auto text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg cursor-pointer">条件リセット</button>
         </div>
@@ -581,24 +585,15 @@
           <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer"><input type="checkbox" id="scrDoeCheck" class="w-4 h-4 accent-blue-600" /><div class="text-xs"><div class="font-bold text-slate-900">DOE採用</div><div class="text-[11px] text-slate-500">DOE目標・下限設定企業</div></div></label>
           <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer"><input type="checkbox" id="scrStreak10Check" class="w-4 h-4 accent-amber-600" /><div class="text-xs"><div class="font-bold text-slate-900">10年以上連続増配</div><div class="text-[11px] text-slate-500">長期連続増配の実績銘柄</div></div></label>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="space-y-1.5">
             <label for="scrMinYieldInput" class="block text-xs font-bold text-slate-800">配当利回り（%以上）</label>
             <div class="flex items-center gap-1.5"><input type="number" id="scrMinYieldInput" step="0.1" min="0" max="20" placeholder="例: 3.5" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono" /><span class="text-xs font-bold text-slate-600 shrink-0">%以上</span></div>
             <div class="flex gap-1"><button type="button" data-yield="3.0" class="scr-yield-chip text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-100 font-semibold cursor-pointer">3.0%</button><button type="button" data-yield="3.5" class="scr-yield-chip text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-100 font-semibold cursor-pointer">3.5%</button><button type="button" data-yield="4.0" class="scr-yield-chip text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-emerald-100 font-semibold cursor-pointer">4.0%</button></div>
           </div>
-          <div class="space-y-1.5">
-            <label for="scrMaxPerSelect" class="block text-xs font-bold text-slate-800">予想PER（倍以下）</label>
-            <select id="scrMaxPerSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"><option value="0">指定なし</option><option value="10">10倍以下</option><option value="12">12倍以下</option><option value="15">15倍以下</option><option value="20">20倍以下</option></select>
-          </div>
-          <div class="space-y-1.5">
-            <label for="scrMaxInvestSelect" class="block text-xs font-bold text-slate-800">最低投資金額（100株）</label>
-            <select id="scrMaxInvestSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"><option value="0">指定なし</option><option value="100000">10万円以下</option><option value="200000">20万円以下</option><option value="300000">30万円以下</option><option value="500000">50万円以下</option></select>
-          </div>
-          <div class="space-y-1.5">
-            <label for="scrSectorSelect" class="block text-xs font-bold text-slate-800">業種</label>
-            <select id="scrSectorSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"><option value="">すべて</option><option value="金融">金融（銀行・保険・リース）</option><option value="商社">総合商社・卸売</option><option value="通信">情報・通信</option><option value="建設不動産">建設・不動産</option><option value="機械自動車">自動車・機械・電機</option><option value="素材エネルギー">化学・資源・ガス</option><option value="生活医薬">食品・医薬</option></select>
-          </div>
+          <div class="space-y-1.5"><label for="scrMaxPerSelect" class="block text-xs font-bold text-slate-800">予想PER（倍以下）</label><select id="scrMaxPerSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"><option value="0">指定なし</option><option value="10">10倍以下</option><option value="12">12倍以下</option><option value="15">15倍以下</option><option value="20">20倍以下</option></select></div>
+          <div class="space-y-1.5"><label for="scrMaxInvestSelect" class="block text-xs font-bold text-slate-800">最低投資金額（100株）</label><select id="scrMaxInvestSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"><option value="0">指定なし</option><option value="100000">10万円以下</option><option value="200000">20万円以下</option><option value="300000">30万円以下</option><option value="500000">50万円以下</option></select></div>
+          <div class="space-y-1.5"><label for="scrSectorSelect" class="block text-xs font-bold text-slate-800">業種</label><select id="scrSectorSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium"><option value="">すべて</option><option value="金融">金融（銀行・保険・リース）</option><option value="商社">総合商社・卸売</option><option value="通信">情報・通信</option><option value="建設不動産">建設・不動産</option><option value="機械自動車">自動車・機械・電機</option><option value="素材エネルギー">化学・資源・ガス</option><option value="生活医薬">食品・医薬</option></select></div>
         </div>
         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-wrap gap-4 text-xs">
           <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-800"><input type="checkbox" id="scrRecentPolicyCheck" class="w-4 h-4 accent-emerald-600" /><span>AI発掘時：直近1年の新規導入・引き上げ株を優先</span></label>
@@ -618,24 +613,24 @@
       <div id="scrProgressBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-emerald-600 shrink-0"></i><span id="scrProgressText">処理中...</span></div>
       <div id="scrSourcesBox" class="hidden glass-card rounded-xl p-3.5 space-y-2"><div class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i><span>AI候補発掘の参照元URL</span></div><div id="scrSourcesList" class="flex flex-wrap gap-2"></div></div>
       <div id="scrEmptyState" class="hidden glass-card rounded-2xl p-8 text-center space-y-2"><h3 class="text-base font-bold text-slate-900">条件に一致する銘柄が見つかりませんでした</h3><p class="text-xs text-slate-500">条件を緩めるか「AI＋Google検索で新候補を発掘」をお試しください。</p></div>
-      <div id="scrResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="scrResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
 
     <!-- ========================================== -->
-    <!-- タブ4：監視銘柄ビュー（個別株・ETF共通） -->
+    <!-- 画面4：監視銘柄 -->
     <!-- ========================================== -->
     <div id="watchlistTabView" class="hidden space-y-5">
       <section class="glass-card rounded-2xl p-5 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2"><i data-lucide="star" class="w-5 h-5 text-amber-500 fill-amber-400"></i> 監視銘柄リスト（株・ETF）</h2>
+              <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="star" class="w-5 h-5 text-amber-500 fill-amber-400"></i> 監視銘柄リスト（株・ETF）</h2>
               <span id="cloudSyncStatusBadge" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"><i data-lucide="cloud" class="w-3.5 h-3.5"></i><span>ローカル保存</span></span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">個別株もETFもまとめてスプレッドシートへ自動同期します</p>
+            <p class="text-xs text-slate-500 mt-1">個別株・ETFをまとめてスプレッドシートへ自動同期します</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <a id="openSpreadsheetLink" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-2 rounded-xl">スプレッドシートを開く ↗</a>
+            <a id="openSpreadsheetLink" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-2 rounded-xl">スプレッドシート ↗</a>
             <button type="button" id="syncCloudNowBtn" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"><i data-lucide="cloud-download" class="w-3.5 h-3.5 text-emerald-600"></i><span>シートと同期</span></button>
           </div>
         </div>
@@ -647,18 +642,18 @@
       <div id="watchlistProgressBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5"><i data-lucide="refresh-cw" class="w-4 h-4 animate-spin text-emerald-600 shrink-0"></i><span id="watchlistProgressText">最新データを取得中...</span></div>
       <div id="watchlistEmptyState" class="glass-card rounded-2xl p-8 sm:p-12 text-center space-y-4">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 border border-amber-200"><i data-lucide="star" class="w-7 h-7"></i></div>
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">まだ監視銘柄が登録されていません</h3>
-        <p class="text-xs sm:text-sm text-slate-500">「個別株分析」「ETF分析」「スクリーニング」から☆ボタンで登録するとスプレッドシートへ保存されます。</p>
+        <h3 class="text-base font-bold text-slate-900">まだ監視銘柄が登録されていません</h3>
+        <p class="text-xs sm:text-sm text-slate-500">各画面の☆ボタンで登録するとGoogleスプレッドシートへ自動保存されます。</p>
         <button type="button" id="goToSearchFromEmptyBtn" class="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl cursor-pointer">スクリーニングで探す</button>
       </div>
-      <div id="watchlistGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="watchlistGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
   </main>
 
-  <footer class="bg-white border-t border-slate-200 mt-10 pt-6 safe-bottom">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+  <footer class="bg-white border-t border-slate-200 mt-10 pt-5 safe-bottom">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p>© 2026 株配当・ETF分析ナビ</p>
-      <p class="text-center sm:text-right">※表示内容は参考情報です。最終的な投資判断はご自身の責任で行ってください。</p>
+      <p>※表示内容は参考情報です。最終的な投資判断はご自身の責任で行ってください。</p>
     </div>
   </footer>
 
@@ -670,7 +665,7 @@
           <div class="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><i data-lucide="shield" class="w-5 h-5"></i></div>
           <div><span class="text-[11px] font-semibold text-emerald-400 uppercase">API & Security Lock</span><h3 class="text-base font-bold">GAS連携・合言葉ロック・API設定</h3></div>
         </div>
-        <button type="button" id="closeSettingsTopBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/80"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" id="closeSettingsTopBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/80 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto text-sm text-slate-700">
         <div class="space-y-3">
@@ -715,7 +710,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-navy-900 text-white p-5 flex items-center justify-between">
         <div class="flex items-center gap-3"><img id="modalAppIconPreview" src="" alt="アイコン" class="w-12 h-12 rounded-2xl border border-emerald-400/40 bg-navy-950"><div><span class="text-[11px] font-semibold text-emerald-400 uppercase">PWA</span><h3 class="text-base font-bold">スマホにアプリをインストール</h3></div></div>
-        <button type="button" id="closeInstallTopBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/80"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" id="closeInstallTopBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl bg-slate-800/80 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-4 text-sm text-slate-700">
         <button type="button" id="pwaNativeInstallBtn" class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-4 py-3 rounded-2xl flex items-center justify-center gap-2 cursor-pointer"><i data-lucide="download" class="w-4 h-4"></i><span>この端末にアプリをインストール</span></button>
@@ -740,7 +735,6 @@
     window.addEventListener("beforeinstallprompt", function (e) {
       e.preventDefault(); deferredInstallPrompt = e;
       $("pwaNativeInstallBtn")?.classList.remove("hidden");
-      if ($("installBtnText")) $("installBtnText").textContent = "インストール";
     });
     window.addEventListener("appinstalled", function () {
       deferredInstallPrompt = null; $("pwaNativeInstallBtn")?.classList.add("hidden");
@@ -760,10 +754,14 @@
       const b = $("alertBanner"), m = $("alertMessage");
       if (!b || !m) return;
       m.textContent = msg;
-      b.className = "rounded-xl p-4 border text-sm flex items-start gap-3 " + (type === "error" ? "bg-rose-50 border-rose-200 text-rose-800" : (type === "info" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"));
+      b.className = "rounded-xl p-3.5 border text-xs sm:text-sm flex items-start gap-2.5 " + (type === "error" ? "bg-rose-50 border-rose-200 text-rose-800" : (type === "info" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"));
       b.classList.remove("hidden");
     }
     function hideAlert() { $("alertBanner")?.classList.add("hidden"); }
+
+    // ドロワーメニュー開閉
+    function openDrawer() { $("navDrawerBackdrop")?.classList.remove("hidden"); }
+    function closeDrawer() { $("navDrawerBackdrop")?.classList.add("hidden"); }
 
     // ロック画面
     function updateLockBtn() {
@@ -787,7 +785,7 @@
       showLockScreen(); return true;
     }
 
-    // 共通API（GAS・Gemini・根拠URL）
+    // 共通API
     async function fetchFromGas(code, actionName) {
       const urlBase = getGasUrl();
       if (!urlBase) return null;
@@ -876,10 +874,13 @@
     }
 
     // ==========================================
-    // 監視銘柄（個別株＋ETF 共通・スプレッドシート同期）
+    // 監視銘柄（株・ETF共通）
     // ==========================================
     function loadWatchlist() { try { const a = JSON.parse(localStorage.getItem(K_WL) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-    function saveWatchlist(list) { try { localStorage.setItem(K_WL, JSON.stringify(list)); } catch (e) {} if ($("watchlistCountBadge")) $("watchlistCountBadge").textContent = String(list.length); }
+    function saveWatchlist(list) {
+      try { localStorage.setItem(K_WL, JSON.stringify(list)); } catch (e) {}
+      if ($("drawerWatchCountBadge")) $("drawerWatchCountBadge").textContent = String(list.length);
+    }
     function findWatch(code) { const norm = String(code || "").trim().toUpperCase().replace(/\.T$/i, ""); return loadWatchlist().find(function (x) { return String(x.code || "").toUpperCase() === norm; }) || null; }
     function inWatch(code) { return !!findWatch(code); }
 
@@ -992,55 +993,54 @@
     }
 
     // ==========================================
-    // 4タブ切り替え
+    // メニュー画面切り替え
     // ==========================================
     function switchTab(tab) {
       activeTab = tab;
-      const activeCls = "inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm";
-      const activeEtfCls = "inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm";
-      const idleCls = "inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-700/60";
-
+      closeDrawer();
       ["searchTabView", "etfTabView", "screeningTabView", "watchlistTabView"].forEach(function (id) { $(id)?.classList.add("hidden"); });
-      ["tabSearchBtn", "tabEtfBtn", "tabScreeningBtn", "tabWatchlistBtn"].forEach(function (id) { if ($(id)) $(id).className = idleCls; });
-      if ($("watchlistCountBadge")) $("watchlistCountBadge").className = "ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200";
 
+      const baseIdle = "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition cursor-pointer text-slate-200 hover:bg-slate-800 font-semibold";
+      const baseWatchIdle = "w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition cursor-pointer text-slate-200 hover:bg-slate-800 font-semibold";
+      const activeEmerald = "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition cursor-pointer bg-emerald-600 text-white font-bold";
+      const activeIndigo = "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition cursor-pointer bg-indigo-600 text-white font-bold";
+      const activeWatch = "w-full flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-left transition cursor-pointer bg-emerald-600 text-white font-bold";
+
+      $("menuSearchBtn").className = baseIdle;
+      $("menuEtfBtn").className = baseIdle;
+      $("menuScreeningBtn").className = baseIdle;
+      $("menuWatchlistBtn").className = baseWatchIdle;
+
+      const badge = $("currentViewBadge");
       if (tab === "etf") {
         $("etfTabView")?.classList.remove("hidden");
-        $("tabEtfBtn").className = activeEtfCls;
+        $("menuEtfBtn").className = activeIndigo;
+        if (badge) { badge.textContent = "ETF分析"; badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 whitespace-nowrap"; }
         if (!currentEtf) renderEtfDashboard(JSON.parse(JSON.stringify(PRESET_ETFS["1489"])));
       } else if (tab === "screening") {
         $("screeningTabView")?.classList.remove("hidden");
-        $("tabScreeningBtn").className = activeCls;
+        $("menuScreeningBtn").className = activeEmerald;
+        if (badge) { badge.textContent = "スクリーニング"; badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap"; }
         screeningPool = buildInitialScreeningPool();
         renderScreeningResults();
       } else if (tab === "watchlist") {
         $("watchlistTabView")?.classList.remove("hidden");
-        $("tabWatchlistBtn").className = activeCls;
-        $("watchlistCountBadge").className = "ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-800 text-white";
+        $("menuWatchlistBtn").className = activeWatch;
+        if (badge) { badge.textContent = "監視銘柄"; badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 whitespace-nowrap"; }
         renderWatchlistView();
         syncWatchCloud(true);
       } else {
         $("searchTabView")?.classList.remove("hidden");
-        $("tabSearchBtn").className = activeCls;
+        $("menuSearchBtn").className = activeEmerald;
+        if (badge) { badge.textContent = "個別株分析"; badge.className = "text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap"; }
       }
       updateWatchButtons();
       if (window.lucide) window.lucide.createIcons();
     }
 
     // ==========================================
-    // ★新機能：ETF分析ロジック（過去12カ月分配・決算/中間報告要約・構成銘柄上位10社）
+    // ETF分析
     // ==========================================
-    const ETF_QUICK_LIST = [
-      { code: "1489", label: "NF高配当50 (1489)" },
-      { code: "2865", label: "GXカバコ (2865)" },
-      { code: "2558", label: "MAXIS米国S&P (2558)" },
-      { code: "2014", label: "iS米国連続増配 (2014)" },
-      { code: "VYM", label: "VYM (米国高配当)" },
-      { code: "JEPQ", label: "JEPQ (毎月分配)" },
-      { code: "SCHD", label: "SCHD (米国増配)" },
-      { code: "VOO", label: "VOO (S&P500)" }
-    ];
-
     const PRESET_ETFS = {
       "1489": {
         assetType: "etf", code: "1489", name: "NEXT FUNDS 日経平均高配当株50指数連動型上場投信",
@@ -1058,9 +1058,9 @@
         ],
         dividendHistorySource: "「ETF検索」または「最新更新」を押すとGASから直近12カ月の実データを取得します",
         reportSummary: {
-          period: "「最新レポート再分析」を押すとGAS開示情報＋Google検索から最新決算・中間報告を要約します",
+          period: "「最新レポート再分析」を押すと最新決算・中間報告を要約します",
           rating: "堅調", ratingType: "blue",
-          headline: "上の検索欄でETFを検索、または「最新レポート再分析」を押すと最新の決算短信・中間報告と構成銘柄上位10社を自動取得します。",
+          headline: "検索欄でETFを検索、または「最新レポート再分析」を押すと最新の決算短信・中間報告と構成銘柄上位10社を自動取得します。",
           highlights: ["GASから過去12カ月の分配実績（分配発生月のみ）と最新価格を実データ取得します。", "Google検索付きGeminiが最新の決算短信・中間報告・月次レポートを要約し、根拠URLも表示します。"],
           outlook: "「最新レポート再分析」ボタンを押して最新データを取り込んでください。"
         },
@@ -1077,21 +1077,6 @@
       }
     };
 
-    function renderEtfQuickChips() {
-      const box = $("etfQuickChips");
-      if (!box) return;
-      box.innerHTML = ETF_QUICK_LIST.map(function (it) {
-        return '<button type="button" data-code="' + it.code + '" class="etf-chip-btn whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 cursor-pointer">' + it.label + '</button>';
-      }).join("");
-      box.querySelectorAll(".etf-chip-btn").forEach(function (b) {
-        b.addEventListener("click", function () {
-          const c = b.getAttribute("data-code");
-          if ($("etfSearchInput")) $("etfSearchInput").value = c;
-          handleEtfSearch(c);
-        });
-      });
-    }
-
     function setEtfLoading(on, title) {
       if (on) {
         if (title && $("etfLoadingTitle")) $("etfLoadingTitle").textContent = title;
@@ -1105,150 +1090,61 @@
 
     function applyGasEtfMetrics(etf, g) {
       if (!g || !g.price) return;
-      const isJpy = (g.currency === "JPY" || etf.currency === "円");
-      const unit = isJpy ? "円" : "ドル", dec = isJpy ? 1 : 2;
-      etf.assetType = "etf";
-      etf.isLiveGas = true;
-      etf.currency = unit;
-      etf.price = Number(g.price);
+      const isJpy = (g.currency === "JPY" || etf.currency === "円"), unit = isJpy ? "円" : "ドル", dec = isJpy ? 1 : 2;
+      etf.assetType = "etf"; etf.isLiveGas = true; etf.currency = unit; etf.price = Number(g.price);
       if (g.code) etf.code = g.code;
       if (g.name && (!etf.name || etf.name === etf.code)) etf.name = g.name;
-
       const chg = Number(g.change || 0), pct = Number(g.changePercent || 0), sign = chg >= 0 ? "+" : "";
-      etf.isPriceUp = chg >= 0;
-      etf.priceChange = sign + chg.toFixed(dec) + unit + " (" + sign + pct.toFixed(2) + "%)";
+      etf.isPriceUp = chg >= 0; etf.priceChange = sign + chg.toFixed(dec) + unit + " (" + sign + pct.toFixed(2) + "%)";
       if (g.tradingUnit) etf.tradingUnit = g.tradingUnit;
       if (g.expenseRatio) etf.expenseRatio = g.expenseRatio;
       if (g.netAssets) etf.netAssets = g.netAssets;
       if (g.distributionFreq) etf.distributionFreq = g.distributionFreq;
-
-      if (Array.isArray(g.dividendHistory12m)) {
-        etf.dividendHistory12m = g.dividendHistory12m;
-        etf.dividendHistorySource = g.dividendHistorySource || "GAS実データ取得（過去12カ月・分配発生月のみ）";
-      }
-      if (g.ttmDividend !== null && g.ttmDividend !== undefined && Number(g.ttmDividend) >= 0) {
-        etf.annualDividend = Number(g.ttmDividend);
-      }
-      if (g.ttmYield !== null && g.ttmYield !== undefined && Number(g.ttmYield) >= 0) {
-        etf.dividendYield = Number(g.ttmYield);
-      } else if (etf.annualDividend > 0 && etf.price > 0) {
-        etf.dividendYield = Number(((etf.annualDividend / etf.price) * 100).toFixed(2));
-      }
+      if (Array.isArray(g.dividendHistory12m)) { etf.dividendHistory12m = g.dividendHistory12m; etf.dividendHistorySource = g.dividendHistorySource || "GAS実データ取得（過去12カ月・分配発生月のみ）"; }
+      if (g.ttmDividend !== null && g.ttmDividend !== undefined && Number(g.ttmDividend) >= 0) etf.annualDividend = Number(g.ttmDividend);
+      if (g.ttmYield !== null && g.ttmYield !== undefined && Number(g.ttmYield) >= 0) etf.dividendYield = Number(g.ttmYield);
+      else if (etf.annualDividend > 0 && etf.price > 0) etf.dividendYield = Number(((etf.annualDividend / etf.price) * 100).toFixed(2));
       if (Array.isArray(g.disclosureHeadlines)) etf.disclosureHeadlines = g.disclosureHeadlines;
       if (g.links) etf.links = g.links;
       etf.dataDate = (g.updatedAt || "最新") + "（GAS実データ）";
     }
 
-    async function fetchEtfAnalysisFromGemini(query, gasData) {
+    async function fetchEtfAnalysisFromGemini(query, g) {
       const fc = getFiscalContext();
-      let gasHint = "";
-      if (gasData) {
-        const unit = gasData.currency === "JPY" ? "円" : "ドル";
-        const d12 = (gasData.dividendHistory12m || []).map(function (d) { return d.month + ":" + d.amount + unit; }).join(" / ");
-        const discs = (gasData.disclosureHeadlines || []).map(function (h) { return "[" + h.date + "] " + h.title; }).join(" / ");
-        gasHint =
-          "\n【GASから取得済みのETF実データ（数値の正として厳守）】\n" +
-          "- コード: " + gasData.code + " / 名称: " + gasData.name + "\n" +
-          "- 現在価格: " + gasData.price + unit +
-          (gasData.ttmDividend ? " / 直近12カ月合計分配金: " + gasData.ttmDividend + unit : "") +
-          (gasData.ttmYield ? " / 12M分配金利回り: " + gasData.ttmYield + "%" : "") + "\n" +
-          (gasData.distributionFreq ? "- 分配頻度: " + gasData.distributionFreq + "\n" : "") +
-          (gasData.expenseRatio ? "- 信託報酬: " + gasData.expenseRatio + "\n" : "") +
-          (gasData.netAssets ? "- 純資産総額: " + gasData.netAssets + "\n" : "") +
-          (d12 ? "- 過去12カ月分配実績（発生月のみ）: " + d12 + "\n" : "") +
-          (discs ? "- 直近の決算・分配開示一覧: " + discs + "\n" : "") +
-          (gasData.etfInfoSnippet ? "- ページ情報抜粋: " + gasData.etfInfoSnippet.slice(0, 600) + "\n" : "");
+      let hint = "";
+      if (g) {
+        const u = g.currency === "JPY" ? "円" : "ドル";
+        const d12 = (g.dividendHistory12m || []).map(function (d) { return d.month + ":" + d.amount + u; }).join("/");
+        const discs = (g.disclosureHeadlines || []).map(function (h) { return "[" + h.date + "]" + h.title; }).join("/");
+        hint = "\n【GAS実データ】コード:" + g.code + " / 名称:" + g.name + " / 価格:" + g.price + u + " / 12M分配合計:" + (g.ttmDividend || "-") + u + " / 利回り:" + (g.ttmYield || "-") + "% / 頻度:" + (g.distributionFreq || "-") + " / 信託報酬:" + (g.expenseRatio || "-") + " / 純資産:" + (g.netAssets || "-") + "\n過去12カ月分配:" + d12 + "\n開示:" + discs;
       }
-
-      const prompt =
-        "あなたはETF専門のファンドアナリストです。現在日付は【" + fc.todayStr + "】です。\n" +
-        "ETF銘柄「" + query + "」について、下のGAS実データとGoogle検索（運用会社の最新月次レポート・ファクトシート・決算短信・中間報告書）を統合し、説明文やMarkdownなしで純粋なJSONのみを返してください。\n" +
-        gasHint +
-        "\n【厳守ルール】\n" +
-        "1. reportSummary（決算書・中間報告の要約）: 最新の決算短信・中間報告・月次レポートの内容（基準価額とベンチマークの推移・純資産の増減・分配金原資の健全性やタコ足有無）をわかりやすく要約すること。\n" +
-        "2. topHoldings（構成銘柄 上位10社）: 株式ETF・REIT ETF等で構成銘柄が開示されている場合は、最新の月次レポート等から上位10社（銘柄名・コード/ティッカー・構成比率%・セクター）を正確に出力すること。金・原油等のコモディティETFや先物単一型など個別構成銘柄が存在しない場合は holdingsAvailable を false とし、topHoldings は空配列 []、holdingsNote に理由を書くこと。\n" +
-        "3. 信託報酬・純資産総額・連動指数・新NISA区分も最新情報を記載すること。\n\n" +
-        '{\n' +
-        '  "assetType": "etf",\n' +
-        '  "code": "コード（例: 1489 または VYM）",\n' +
-        '  "name": "正式なETF名称",\n' +
-        '  "market": "東証ETF / NASDAQ ETF / NYSE Arca 等",\n' +
-        '  "category": "例: 日本高配当株ETF / 米国毎月分配カバードコールETF",\n' +
-        '  "nisaEligibility": "新NISA成長投資枠対象 / 対象外 など",\n' +
-        '  "benchmark": "連動対象指数・運用戦略",\n' +
-        '  "summary": "ETFの特徴と魅力（2文以内）",\n' +
-        '  "currency": "円 または ドル",\n' +
-        '  "expenseRatio": "例: 0.308% または 0.06%",\n' +
-        '  "netAssets": "例: 約4,200億円 または $60.5B",\n' +
-        '  "distributionFreq": "例: 毎月分配 / 年4回（1・4・7・10月）",\n' +
-        '  "distMonthsNote": "例: 決算月: 1・4・7・10月",\n' +
-        '  "reportSummary": {\n' +
-        '    "period": "例: 2026年10月期 決算短信 / 2026年11月月次レポート",\n' +
-        '    "rating": "好調 / 堅調 / やや軟調 / 注意",\n' +
-        '    "ratingType": "emerald / blue / amber / rose",\n' +
-        '    "headline": "最新決算・中間報告の結論を1文で簡潔に",\n' +
-        '    "highlights": ["基準価額・トータルリターンと連動指数の乖離状況", "純資産総額（資金流入出）や組入セクターの最新動向", "直近の分配金実績と収益分配原資の健全性"],\n' +
-        '    "outlook": "今後の分配金水準の見通しと運用上の注目点（2〜3文）"\n' +
-        '  },\n' +
-        '  "holdingsAvailable": true,\n' +
-        '  "holdingsAsOf": "例: 2026年10月末時点（運用会社月次レポート）",\n' +
-        '  "holdingsNote": "構成銘柄が開示されていない場合の補足説明（通常は空文字）",\n' +
-        '  "topHoldings": [\n' +
-        '    { "rank": 1, "name": "銘柄名", "ticker": "コード/ティッカー", "weight": 4.25, "sector": "業種" }\n' +
-        '  ]\n' +
-        '}';
-
+      const prompt = "現在日付:" + fc.todayStr + "。ETF「" + query + "」についてGAS実データとGoogle検索（最新決算短信・中間報告書・月次レポート）を統合し、純粋なJSONのみを返してください。構成銘柄が開示されていないコモディティETF等は holdingsAvailable:false、topHoldings:[] にしてください。\n" + hint +
+        '\n{"assetType":"etf","code":"コード","name":"正式ETF名","market":"市場","category":"カテゴリ","nisaEligibility":"新NISA区分","benchmark":"連動指数","summary":"2文以内","currency":"円またはドル","expenseRatio":"0.308%","netAssets":"純資産総額","distributionFreq":"分配頻度","distMonthsNote":"分配月","reportSummary":{"period":"対象期・レポート名","rating":"好調 / 堅調 / やや軟調 / 注意","ratingType":"emerald / blue / amber / rose","headline":"1文結論","highlights":["基準価額と指数の推移","純資産・資金流入動向","分配金実績と原資の健全性"],"outlook":"今後の分配金・運用見通し"},"holdingsAvailable":true,"holdingsAsOf":"基準日","holdingsNote":"","topHoldings":[{"rank":1,"name":"銘柄名","ticker":"コード","weight":4.2,"sector":"業種"}]}';
       const res = await callGemini(prompt, { useSearch: true, useUrlContext: true });
       const parsed = extractJson(res.text, false);
       parsed.assetType = "etf";
       parsed.dataDate = new Date().toLocaleString("ja-JP", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
-      return { etf: parsed, usedSearch: res.usedSearch, sources: res.sources || [] };
+      return { etf: parsed, sources: res.sources || [] };
     }
 
     async function handleEtfSearch(query) {
-      hideAlert();
-      switchTab("etf");
+      hideAlert(); switchTab("etf");
       const norm = query.trim().toUpperCase().replace(/\.T$/i, "");
-      const hasGas = !!getGasUrl(), hasGem = !!getGemKey();
       setEtfLoading(true, "ETF「" + norm + "」の過去12カ月分配実績・決算要約・構成銘柄上位10社を取得中...");
-
       try {
-        let gasData = null;
-        if (hasGas) {
-          try { gasData = await fetchFromGas(norm, "getEtf"); }
-          catch (gErr) { gasData = { _err: gErr.message, _authError: !!gErr.authError }; }
-        }
-        const validGas = (gasData && !gasData._err) ? gasData : null;
-
-        let aiEtf = null, sources = [];
-        if (hasGem) {
-          const r = await fetchEtfAnalysisFromGemini(norm, validGas);
-          aiEtf = r.etf;
-          sources = r.sources || [];
-        }
-
-        let finalEtf = aiEtf || {
-          assetType: "etf", code: norm, name: validGas ? validGas.name : norm,
-          market: /^[0-9]{4}$/.test(norm) ? "東証ETF" : "米国ETF", category: "ETF", nisaEligibility: "-",
-          benchmark: "", summary: "Gemini APIキーを設定すると、決算・中間報告の要約と構成銘柄上位10社が自動表示されます。",
-          currency: /^[0-9]{4}$/.test(norm) ? "円" : "ドル", price: validGas ? validGas.price : 0,
-          priceChange: "-", isPriceUp: true, dividendYield: 0, annualDividend: 0,
-          expenseRatio: "-", netAssets: "-", distributionFreq: "-", distMonthsNote: "",
-          dividendHistory12m: [], reportSummary: null, holdingsAvailable: false, holdingsAsOf: "",
-          holdingsNote: "Gemini APIキー設定後に検索すると構成銘柄上位10社を取得します。", topHoldings: []
-        };
-
-        finalEtf.groundingSources = sources;
-        if (validGas) applyGasEtfMetrics(finalEtf, validGas);
-        else if (gasData && gasData._err) showAlert(gasData._authError ? "error" : "warn", "GAS取得エラー: " + gasData._err);
-
-        renderEtfDashboard(finalEtf);
-        upsertWatch(finalEtf, true, false);
-      } catch (err) {
-        showAlert("error", "ETF取得エラー: " + err.message);
-      } finally {
-        setEtfLoading(false);
-      }
+        let g = null;
+        if (getGasUrl()) { try { g = await fetchFromGas(norm, "getEtf"); } catch (e) { g = { _err: e.message, _authError: !!e.authError }; } }
+        const vg = (g && !g._err) ? g : null;
+        let aiEtf = null, srcs = [];
+        if (getGemKey()) { const r = await fetchEtfAnalysisFromGemini(norm, vg); aiEtf = r.etf; srcs = r.sources; }
+        let fin = aiEtf || { assetType: "etf", code: norm, name: vg?.name || norm, market: /^[0-9]{4}$/.test(norm) ? "東証ETF" : "米国ETF", category: "ETF", nisaEligibility: "-", benchmark: "", summary: "APIキー設定で決算要約・構成銘柄上位10社が表示されます。", currency: /^[0-9]{4}$/.test(norm) ? "円" : "ドル", price: vg?.price || 0, priceChange: "-", isPriceUp: true, dividendYield: 0, annualDividend: 0, expenseRatio: "-", netAssets: "-", distributionFreq: "-", distMonthsNote: "", dividendHistory12m: [], reportSummary: null, holdingsAvailable: false, holdingsAsOf: "", holdingsNote: "APIキー設定後に再分析してください。", topHoldings: [] };
+        fin.groundingSources = srcs;
+        if (vg) applyGasEtfMetrics(fin, vg);
+        else if (g?._err) showAlert(g._authError ? "error" : "warn", "GASエラー: " + g._err);
+        renderEtfDashboard(fin);
+        upsertWatch(fin, true, false);
+      } catch (e) { showAlert("error", "ETF取得エラー: " + e.message); }
+      finally { setEtfLoading(false); }
     }
 
     async function refreshCurrentEtfLive(silent) {
@@ -1256,49 +1152,31 @@
       if (!getGasUrl()) { if (!silent) openSettingsModal(); return; }
       try {
         const g = await fetchFromGas(currentEtf.code, "getEtf");
-        if (g) {
-          applyGasEtfMetrics(currentEtf, g);
-          renderEtfDashboard(currentEtf);
-          upsertWatch(currentEtf, true, false);
-          if (!silent) showAlert("info", currentEtf.name + " の最新価格と過去12カ月分配金を更新しました。");
-        }
+        if (g) { applyGasEtfMetrics(currentEtf, g); renderEtfDashboard(currentEtf); upsertWatch(currentEtf, true, false); if (!silent) showAlert("info", currentEtf.name + " を最新化しました。"); }
       } catch (e) { if (!silent || e.authError) showAlert("error", "更新エラー: " + e.message); }
     }
 
     function renderEtfDashboard(etf) {
       currentEtf = etf;
-      const isJpy = etf.currency === "円", dec = isJpy ? 1 : 2;
-      $("etfCodeBadge").textContent = etf.code;
-      $("etfMarketBadge").textContent = etf.market || "ETF";
-      $("etfCategoryBadge").textContent = etf.category || "ETF";
-      $("etfNisaBadge").textContent = etf.nisaEligibility || "NISA確認";
-      $("etfName").textContent = etf.name || etf.code;
-      $("etfBenchmark").textContent = etf.benchmark || "";
-      $("etfSummary").textContent = etf.summary || "";
-      $("etfDataDate").textContent = etf.dataDate || "最新";
-      $("etfLiveBadge")?.classList.toggle("hidden", !etf.isLiveGas);
-      $("etfLiveBadge")?.classList.toggle("inline-flex", !!etf.isLiveGas);
+      const isJpy = etf.currency === "円", dec = isJpy ? 1 : 2, isJp = isJpy || /^[0-9]{4}$/.test(etf.code || "");
+      $("etfCodeBadge").textContent = etf.code; $("etfMarketBadge").textContent = etf.market || "ETF";
+      $("etfCategoryBadge").textContent = etf.category || "ETF"; $("etfNisaBadge").textContent = etf.nisaEligibility || "NISA確認";
+      $("etfName").textContent = etf.name || etf.code; $("etfBenchmark").textContent = etf.benchmark || "";
+      $("etfSummary").textContent = etf.summary || ""; $("etfDataDate").textContent = etf.dataDate || "最新";
+      $("etfLiveBadge")?.classList.toggle("hidden", !etf.isLiveGas); $("etfLiveBadge")?.classList.toggle("inline-flex", !!etf.isLiveGas);
       updateWatchButtons();
 
-      // 外部リンク
       const links = etf.links || {};
-      const isJp = isJpy || /^[0-9]{4}$/.test(etf.code || "");
-      const pUrl = links.primaryUrl || (isJp ? ("https://finance.yahoo.co.jp/quote/" + encodeURIComponent(etf.code) + ".T") : ("https://finance.yahoo.com/quote/" + encodeURIComponent(etf.code)));
-      const dUrl = links.disclosureUrl || (isJp ? ("https://kabutan.jp/stock/news?code=" + encodeURIComponent(etf.code) + "&nmode=3") : ("https://finance.yahoo.com/quote/" + encodeURIComponent(etf.code) + "/holdings"));
-      const hUrl = links.holdingsUrl || (isJp ? "https://www.jpx.co.jp/equities/products/etfs/issues/index.html" : ("https://stockanalysis.com/etf/" + encodeURIComponent(String(etf.code || "").toLowerCase()) + "/holdings/"));
-      $("etfExternalLinks").innerHTML =
-        '<a href="' + pUrl + '" target="_blank" rel="noopener" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Yahoo!情報 ↗</a>' +
-        '<a href="' + dUrl + '" target="_blank" rel="noopener" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">決算・適時開示 ↗</a>' +
-        '<a href="' + hUrl + '" target="_blank" rel="noopener" class="text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg">構成銘柄公式 ↗</a>';
-      $("etfDisclosureLink").href = dUrl;
-      $("etfHoldingsLink").href = hUrl;
+      const pUrl = links.primaryUrl || (isJp ? ("https://finance.yahoo.co.jp/quote/" + esc(etf.code) + ".T") : ("https://finance.yahoo.com/quote/" + esc(etf.code)));
+      const dUrl = links.disclosureUrl || (isJp ? ("https://kabutan.jp/stock/news?code=" + esc(etf.code) + "&nmode=3") : ("https://finance.yahoo.com/quote/" + esc(etf.code) + "/holdings"));
+      const hUrl = links.holdingsUrl || (isJp ? "https://www.jpx.co.jp/equities/products/etfs/issues/index.html" : ("https://stockanalysis.com/etf/" + esc(String(etf.code || "").toLowerCase()) + "/holdings/"));
+      $("etfExternalLinks").innerHTML = '<a href="' + pUrl + '" target="_blank" rel="noopener" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Yahoo!情報 ↗</a><a href="' + dUrl + '" target="_blank" rel="noopener" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">決算・適時開示 ↗</a><a href="' + hUrl + '" target="_blank" rel="noopener" class="text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg">構成銘柄公式 ↗</a>';
+      $("etfDisclosureLink").href = dUrl; $("etfHoldingsLink").href = hUrl;
 
-      // 主要4指標
       $("etfPrice").textContent = Number(etf.price || 0).toLocaleString("ja-JP", { minimumFractionDigits: dec, maximumFractionDigits: dec });
       $("etfCurrency").textContent = etf.currency || "円";
-      const chgB = $("etfPriceChangeBadge");
-      chgB.textContent = etf.priceChange || "-";
-      chgB.className = etf.isPriceUp ? "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200" : "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+      $("etfPriceChangeBadge").textContent = etf.priceChange || "-";
+      $("etfPriceChangeBadge").className = etf.isPriceUp ? "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200" : "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
       const uNum = Number(etf.tradingUnit || 1);
       $("etfPriceSubNote").textContent = isJpy ? ("売買単位: " + uNum + "口（約" + Math.round(Number(etf.price || 0) * uNum).toLocaleString() + "円）") : "米国ETF（1株単位）";
 
@@ -1310,27 +1188,19 @@
       $("etfNetAssets").textContent = etf.netAssets || "-";
       $("etfDistMonthsNote").textContent = etf.distMonthsNote || (etf.distributionFreq || "");
 
-      // 過去12カ月分配金（分配発生月のみ表示）
-      const hist12 = Array.isArray(etf.dividendHistory12m) ? etf.dividendHistory12m.filter(function (x) { return Number(x.amount || 0) > 0; }) : [];
+      const hist12 = (etf.dividendHistory12m || []).filter(function (x) { return Number(x.amount || 0) > 0; });
       $("etfDivSourceNote").textContent = etf.dividendHistorySource || "直近12カ月で分配金が発生した月のみを表示";
       $("etfDivCountBadge").textContent = "過去12カ月で " + hist12.length + " 回の分配";
+      $("etfNoDivNotice")?.classList.toggle("hidden", hist12.length > 0);
+      $("etfDivChartContainer")?.classList.toggle("hidden", hist12.length === 0);
 
-      if (hist12.length === 0) {
-        $("etfNoDivNotice")?.classList.remove("hidden");
-        $("etfDivChartContainer")?.classList.add("hidden");
-      } else {
-        $("etfNoDivNotice")?.classList.add("hidden");
-        $("etfDivChartContainer")?.classList.remove("hidden");
+      if (hist12.length > 0) {
         const fmtAmt = function (v) { return Number(v || 0).toFixed(isJpy ? 2 : 4).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, ""); };
-        const canvas = $("etfDividendChart");
-        if (canvas && window.Chart) {
+        if ($("etfDividendChart") && window.Chart) {
           if (etfDividendChartInstance) etfDividendChartInstance.destroy();
-          etfDividendChartInstance = new Chart(canvas.getContext("2d"), {
+          etfDividendChartInstance = new Chart($("etfDividendChart").getContext("2d"), {
             type: "bar",
-            data: {
-              labels: hist12.map(function (h) { return h.month; }),
-              datasets: [{ label: "分配金 (" + etf.currency + ")", data: hist12.map(function (h) { return Number(h.amount || 0); }), backgroundColor: "#4f46e5", borderRadius: 6, maxBarThickness: 34 }]
-            },
+            data: { labels: hist12.map(function (h) { return h.month; }), datasets: [{ data: hist12.map(function (h) { return Number(h.amount || 0); }), backgroundColor: "#4f46e5", borderRadius: 6, maxBarThickness: 34 }] },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: "#f1f5f9" } }, x: { grid: { display: false }, ticks: { font: { size: 11 } } } } }
           });
         }
@@ -1339,73 +1209,52 @@
         }).join("");
       }
 
-      // 決算書・中間報告要約
       const rs = etf.reportSummary;
       const styles = { emerald: "bg-emerald-100 text-emerald-800 border-emerald-200", blue: "bg-blue-100 text-blue-800 border-blue-200", amber: "bg-amber-100 text-amber-800 border-amber-200", rose: "bg-rose-100 text-rose-800 border-rose-200", slate: "bg-slate-100 text-slate-700 border-slate-200" };
       if (!rs) {
-        $("etfReportRatingBadge").textContent = "未取得";
-        $("etfReportRatingBadge").className = "px-2.5 py-0.5 rounded-full text-xs font-bold border " + styles.slate;
-        $("etfReportPeriodMeta").textContent = "「最新レポート再分析」を押すと要約を生成します";
-        $("etfReportHeadline").textContent = "右上の「最新レポート再分析」を押してください。";
-        $("etfReportHighlightsList").innerHTML = "";
-        $("etfReportOutlook").textContent = "-";
+        $("etfReportRatingBadge").textContent = "未取得"; $("etfReportRatingBadge").className = "px-2.5 py-0.5 rounded-full text-xs font-bold border " + styles.slate;
+        $("etfReportPeriodMeta").textContent = "「最新レポート再分析」を押してください"; $("etfReportHeadline").textContent = "-";
+        $("etfReportHighlightsList").innerHTML = ""; $("etfReportOutlook").textContent = "-";
       } else {
-        $("etfReportRatingBadge").textContent = rs.rating || "-";
-        $("etfReportRatingBadge").className = "px-2.5 py-0.5 rounded-full text-xs font-bold border " + (styles[rs.ratingType] || styles.slate);
-        $("etfReportPeriodMeta").textContent = rs.period || "最新決算・中間報告";
-        $("etfReportHeadline").textContent = rs.headline || "-";
+        $("etfReportRatingBadge").textContent = rs.rating || "-"; $("etfReportRatingBadge").className = "px-2.5 py-0.5 rounded-full text-xs font-bold border " + (styles[rs.ratingType] || styles.slate);
+        $("etfReportPeriodMeta").textContent = rs.period || "最新決算・中間報告"; $("etfReportHeadline").textContent = rs.headline || "-";
         $("etfReportHighlightsList").innerHTML = (rs.highlights || []).map(function (h) { return '<li class="flex items-start gap-2"><span class="text-indigo-600 font-bold mt-0.5">✓</span><span>' + esc(h) + '</span></li>'; }).join("");
         $("etfReportOutlook").textContent = rs.outlook || "-";
       }
-
-      const dList = Array.isArray(etf.disclosureHeadlines) ? etf.disclosureHeadlines : [];
-      if (dList.length > 0) {
-        $("etfDisclosuresBox")?.classList.remove("hidden");
-        $("etfDisclosuresList").innerHTML = dList.map(function (d) { return '<li class="flex items-start gap-2"><span class="font-mono text-[10px] text-slate-400 shrink-0 mt-0.5">' + esc(d.date || "") + '</span><span class="text-slate-700 leading-snug">' + esc(d.title || "") + '</span></li>'; }).join("");
-      } else {
-        $("etfDisclosuresBox")?.classList.add("hidden");
-      }
+      const dList = etf.disclosureHeadlines || [];
+      $("etfDisclosuresBox")?.classList.toggle("hidden", dList.length === 0);
+      $("etfDisclosuresList").innerHTML = dList.map(function (d) { return '<li class="flex items-start gap-2"><span class="font-mono text-[10px] text-slate-400 shrink-0 mt-0.5">' + esc(d.date || "") + '</span><span class="text-slate-700">' + esc(d.title || "") + '</span></li>'; }).join("");
       renderSourceChips("etfSourcesBox", "etfSourcesList", etf.groundingSources || []);
 
-      // 構成銘柄 上位10社
-      const holdings = Array.isArray(etf.topHoldings) ? etf.topHoldings.slice(0, 10) : [];
-      $("etfHoldingsAsOf").textContent = etf.holdingsAsOf || "最新の月次レポート・ファクトシート基準";
+      const holdings = (etf.topHoldings || []).slice(0, 10);
+      $("etfHoldingsAsOf").textContent = etf.holdingsAsOf || "最新の月次レポート基準";
       if (etf.holdingsAvailable === false || holdings.length === 0) {
         $("etfHoldingsTableWrap")?.classList.add("hidden");
         $("etfHoldingsNoteBox")?.classList.remove("hidden");
-        $("etfHoldingsNoteBox").textContent = etf.holdingsNote || "このETFは構成銘柄上位10社の個別開示がないか、まだ取得されていません。「最新レポート再分析」をお試しください。";
+        $("etfHoldingsNoteBox").textContent = etf.holdingsNote || "このETFは構成銘柄上位10社の個別開示がないか、未取得です。";
       } else {
         $("etfHoldingsTableWrap")?.classList.remove("hidden");
-        if (etf.holdingsNote) { $("etfHoldingsNoteBox")?.classList.remove("hidden"); $("etfHoldingsNoteBox").textContent = etf.holdingsNote; }
-        else $("etfHoldingsNoteBox")?.classList.add("hidden");
+        $("etfHoldingsNoteBox")?.classList.toggle("hidden", !etf.holdingsNote);
+        if (etf.holdingsNote) $("etfHoldingsNoteBox").textContent = etf.holdingsNote;
         const maxW = Math.max.apply(null, holdings.map(function (h) { return Number(h.weight || 0); }).concat([5]));
         $("etfHoldingsBody").innerHTML = holdings.map(function (h, idx) {
-          const w = Number(h.weight || 0);
-          const barW = Math.min(100, Math.round((w / maxW) * 100));
-          return '<tr>' +
-            '<td class="py-2.5 px-3 text-center font-bold text-slate-500">' + esc(h.rank || (idx + 1)) + '</td>' +
-            '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + esc(h.name || "-") + '</div>' + (h.ticker ? '<div class="font-mono text-[11px] text-slate-400">' + esc(h.ticker) + '</div>' : '') + '</td>' +
-            '<td class="py-2.5 px-3 text-slate-600 hidden sm:table-cell">' + esc(h.sector || "-") + '</td>' +
-            '<td class="py-2.5 px-3 text-right"><div class="font-bold text-slate-900">' + (w > 0 ? (w.toFixed(2) + "%") : "-") + '</div><div class="w-full bg-slate-100 h-1.5 rounded-full mt-1 overflow-hidden"><div class="bg-indigo-600 h-1.5 rounded-full" style="width:' + barW + '%"></div></div></td>' +
-          '</tr>';
+          const w = Number(h.weight || 0), barW = Math.min(100, Math.round((w / maxW) * 100));
+          return '<tr><td class="py-2 px-3 text-center font-bold text-slate-500">' + esc(h.rank || (idx + 1)) + '</td><td class="py-2 px-3"><div class="font-bold text-slate-900">' + esc(h.name || "-") + '</div>' + (h.ticker ? '<div class="font-mono text-[11px] text-slate-400">' + esc(h.ticker) + '</div>' : '') + '</td><td class="py-2 px-3 text-slate-600 hidden sm:table-cell">' + esc(h.sector || "-") + '</td><td class="py-2 px-3 text-right"><div class="font-bold text-slate-900">' + (w > 0 ? (w.toFixed(2) + "%") : "-") + '</div><div class="w-full bg-slate-100 h-1.5 rounded-full mt-1 overflow-hidden"><div class="bg-indigo-600 h-1.5 rounded-full" style="width:' + barW + '%"></div></div></td></tr>';
         }).join("");
       }
-
       $("etfQaHistory").innerHTML = "";
       if (window.lucide) window.lucide.createIcons();
     }
 
-    async function submitEtfQuestion(question) {
+    async function submitEtfQuestion(q) {
       if (!currentEtf) return;
       const hist = $("etfQaHistory"), btn = $("etfQaSubmitBtn"), useSearch = !!$("etfQaUseSearchCheck")?.checked;
-      hist.insertAdjacentHTML("beforeend", '<div class="bg-slate-800/80 rounded-xl p-3 text-xs sm:text-sm border border-slate-700"><div class="text-indigo-400 font-bold text-xs mb-1">あなた（対象ETF: ' + esc(currentEtf.name) + '）</div><div>' + esc(question) + '</div></div>');
+      hist.insertAdjacentHTML("beforeend", '<div class="bg-slate-800/80 rounded-xl p-3 text-xs sm:text-sm border border-slate-700"><div class="text-indigo-400 font-bold text-xs mb-1">あなた（' + esc(currentEtf.name) + '）</div><div>' + esc(q) + '</div></div>');
       const lid = "etf-qa-" + Date.now();
-      hist.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="text-xs text-slate-400 px-2">Geminiが回答を作成中...</div>');
+      hist.insertAdjacentHTML("beforeend", '<div id="' + lid + '" class="text-xs text-slate-400 px-2">回答作成中...</div>');
       hist.scrollTop = hist.scrollHeight; btn.disabled = true;
       try {
-        const fc = getFiscalContext();
-        const prompt = "現在日付は" + fc.todayStr + "です。ETF「" + currentEtf.name + "（" + currentEtf.code + "）」（価格:" + currentEtf.price + currentEtf.currency + "、12M利回り:" + currentEtf.dividendYield + "%、信託報酬:" + currentEtf.expenseRatio + "、分配頻度:" + currentEtf.distributionFreq + "）について日本語で簡潔に回答してください。\n質問: " + question;
-        const res = await callGemini(prompt, { useSearch: useSearch });
+        const res = await callGemini("現在日付:" + getFiscalContext().todayStr + "。ETF「" + currentEtf.name + "（" + currentEtf.code + "）」（価格:" + currentEtf.price + currentEtf.currency + "、12M利回り:" + currentEtf.dividendYield + "%、信託報酬:" + currentEtf.expenseRatio + "）について日本語で簡潔に回答してください。\n質問: " + q, { useSearch: useSearch });
         $(lid)?.remove();
         const srcHtml = (res.sources && res.sources.length) ? '<div class="mt-2 pt-2 border-t border-indigo-500/20 flex flex-wrap gap-1.5">' + res.sources.slice(0, 4).map(function (s) { return '<a href="' + esc(s.uri) + '" target="_blank" rel="noopener noreferrer" class="text-[10px] bg-slate-800 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md truncate max-w-[180px]">' + esc(s.title) + ' ↗</a>'; }).join("") + '</div>' : "";
         hist.insertAdjacentHTML("beforeend", '<div class="bg-indigo-950/60 rounded-xl p-3.5 text-xs sm:text-sm border border-indigo-500/30 leading-relaxed whitespace-pre-wrap"><div class="flex justify-between mb-1"><span class="text-indigo-400 font-bold text-xs">Gemini ETFアナリスト</span><span class="text-[10px] text-slate-400">' + (res.usedSearch ? "Google検索あり" : "検索なし") + '</span></div><div>' + esc(res.text) + '</div>' + srcHtml + '</div>');
@@ -1416,11 +1265,6 @@
     // ==========================================
     // 個別株・スクリーニング・監視銘柄ロジック
     // ==========================================
-    const QUICK_LIST = [
-      { code: "8593", label: "三菱HC (8593)" }, { code: "8306", label: "三菱UFJ (8306)" }, { code: "8058", label: "三菱商事 (8058)" },
-      { code: "7203", label: "トヨタ (7203)" }, { code: "9432", label: "NTT (9432)" }, { code: "2914", label: "JT (2914)" }, { code: "AAPL", label: "Apple" }
-    ];
-
     const PRESET_STOCKS = {
       "9432": {
         assetType: "stock", code: "9432", name: "NTT（日本電信電話）", market: "東証プライム", sector: "情報・通信業",
@@ -1626,10 +1470,9 @@
       finally { $("scrProgressBanner")?.classList.add("hidden"); $("scrAiDiscoverBtn").disabled = false; }
     }
 
-    // 監視銘柄一覧（個別株＋ETF両対応）
     function renderWatchlistView() {
       const list = loadWatchlist(), empty = $("watchlistEmptyState"), grid = $("watchlistGrid"), sort = $("watchlistSortSelect")?.value || "added";
-      if ($("watchlistCountBadge")) $("watchlistCountBadge").textContent = String(list.length);
+      if ($("drawerWatchCountBadge")) $("drawerWatchCountBadge").textContent = String(list.length);
       if (!grid || !empty) return;
       if (list.length === 0) { empty.classList.remove("hidden"); grid.innerHTML = ""; return; }
       empty.classList.add("hidden");
@@ -1694,7 +1537,6 @@
       if (ok > 0) showAlert(fail ? "warn" : "info", ok + " 件を更新しました" + (fail ? "（失敗 " + fail + " 件）" : "。"));
     }
 
-    // 個別株検索・描画
     function computeStreakSummary(h) {
       if (!Array.isArray(h) || h.length < 2) return "配当推移";
       let inc = 0, nc = 0;
@@ -1753,7 +1595,6 @@
       const preset = PRESET_STOCKS[norm] ? JSON.parse(JSON.stringify(PRESET_STOCKS[norm])) : null;
       $("loadingTitle").textContent = "「" + norm + "」の株価・決算・中計改定を取得中...";
       $("loadingState")?.classList.remove("hidden"); $("dashboardContent")?.classList.add("opacity-40", "pointer-events-none");
-
       try {
         let g = null;
         if (getGasUrl()) { try { g = await fetchFromGas(norm); } catch (e) { g = { _err: e.message, _authError: !!e.authError }; } }
@@ -1810,7 +1651,6 @@
       $("doeUpdatedRow")?.classList.toggle("hidden", !(de.updatedAt && de.updatedAt !== "-"));
       if (de.updatedAt) $("doeUpdatedText").textContent = de.updatedAt;
 
-      // 決算要約
       const es = st.earningsSummary, raw = st.latestEarningsRaw;
       $("earningsDisclosureLink").href = raw?.disclosureUrl || (isJp ? ("https://kabutan.jp/stock/news?code=" + esc(st.code) + "&nmode=3") : ("https://finance.yahoo.com/quote/" + esc(st.code) + "/financials"));
       const rStyles = { emerald: "bg-emerald-100 text-emerald-800 border-emerald-200", blue: "bg-blue-100 text-blue-800 border-blue-200", amber: "bg-amber-100 text-amber-800 border-amber-200", rose: "bg-rose-100 text-rose-800 border-rose-200", slate: "bg-slate-100 text-slate-700 border-slate-200" };
@@ -1837,7 +1677,6 @@
       $("earningsHeadlinesList").innerHTML = hls.map(function (h) { return '<li class="flex items-start gap-2"><span class="font-mono text-[10px] text-slate-400 shrink-0 mt-0.5">' + esc(h.date) + '</span><span class="text-slate-700">' + esc(h.title) + '</span></li>'; }).join("");
       renderSourceChips("groundingSourcesBox", "groundingSourcesList", st.groundingSources || []);
 
-      // 10年配当グラフ＆表
       $("dividendHistorySourceNote").textContent = st.dividendHistorySource || "株式分割調整後";
       $("consecutiveStreakBadge").innerHTML = '<i data-lucide="award" class="w-4 h-4"></i> ' + esc(st.streakBadgeText || "配当推移");
       const hist = st.dividendHistory || [], fmtD = function (n) { const s = Number(n || 0).toFixed(2); return st.currency === "円" ? s.replace(/0$/, "") : s; };
@@ -1886,7 +1725,6 @@
       finally { btn.disabled = false; hist.scrollTop = hist.scrollHeight; }
     }
 
-    // 設定・アイコン生成
     function generateIcon(size) {
       const c = document.createElement("canvas"); c.width = size; c.height = size; const ctx = c.getContext("2d");
       const bg = ctx.createLinearGradient(0, 0, size, size); bg.addColorStop(0, "#1e293b"); bg.addColorStop(1, "#090d16");
@@ -1899,21 +1737,22 @@
     function dlIcon(size, fn) { const a = document.createElement("a"); a.href = generateIcon(size); a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
 
     function openSettingsModal() {
+      closeDrawer();
       $("gasUrlInput").value = getGasUrl(); $("passcodeInput").value = getPass(); $("passcodeInput").type = "password";
       $("togglePassVisibleBtn").textContent = "表示"; $("screenLockCheckbox").checked = sGet(K_LOCK) === "1"; $("geminiKeyInput").value = getGemKey();
       $("gasTestResult")?.classList.add("hidden"); $("geminiTestResult")?.classList.add("hidden");
       $("settingsModal")?.classList.remove("hidden"); $("settingsModal")?.classList.add("flex");
     }
     function closeSettingsModal() { $("settingsModal")?.classList.add("hidden"); $("settingsModal")?.classList.remove("flex"); }
-    function openInstallModal() { $("installModal")?.classList.remove("hidden"); $("installModal")?.classList.add("flex"); }
+    function openInstallModal() { closeDrawer(); $("installModal")?.classList.remove("hidden"); $("installModal")?.classList.add("flex"); }
     function closeInstallModal() { $("installModal")?.classList.add("hidden"); $("installModal")?.classList.remove("flex"); }
 
     function updateStatusUI() {
       const hg = !!getGasUrl(), hp = !!getPass(), ha = !!getGemKey();
       updateLockBtn();
       const b = $("gasStatusBtn"), d = $("gasStatusDot"), l = $("gasStatusLabel"), bn = $("gasPromoBanner");
-      if (hg && hp && ha) { b.className = "inline-flex items-center gap-1.5 bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer"; d.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"; l.textContent = "保護・連携中"; bn.classList.add("hidden"); }
-      else { b.className = "inline-flex items-center gap-1.5 bg-slate-800 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer"; d.className = "w-2 h-2 rounded-full bg-amber-400"; l.textContent = hg ? (hp ? "AI未設定" : "合言葉未設定") : "設定"; bn.classList.remove("hidden"); }
+      if (hg && hp && ha) { b.className = "inline-flex items-center gap-1.5 bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer"; d.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"; l.textContent = "連携中"; bn.classList.add("hidden"); }
+      else { b.className = "inline-flex items-center gap-1.5 bg-slate-800 text-amber-300 border border-amber-500/40 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-semibold cursor-pointer"; d.className = "w-2 h-2 rounded-full bg-amber-400"; l.textContent = hg ? (hp ? "AI未設定" : "合言葉未設定") : "設定"; bn.classList.remove("hidden"); }
     }
 
     async function testSaveGas() {
@@ -1948,30 +1787,32 @@
     function initApp() {
       try { $("modalAppIconPreview").src = generateIcon(192); } catch (e) {}
       if (window.lucide) window.lucide.createIcons();
-      $("quickChips").innerHTML = QUICK_LIST.map(function (it) { return '<button type="button" data-code="' + it.code + '" class="quick-chip-btn whitespace-nowrap px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">' + it.label + '</button>'; }).join("");
-      $("quickChips").querySelectorAll(".quick-chip-btn").forEach(function (b) { b.addEventListener("click", function () { const c = b.getAttribute("data-code"); $("searchInput").value = c; handleStockSearch(c); }); });
-      renderEtfQuickChips();
       updateStatusUI();
-      if ($("watchlistCountBadge")) $("watchlistCountBadge").textContent = String(loadWatchlist().length);
+      if ($("drawerWatchCountBadge")) $("drawerWatchCountBadge").textContent = String(loadWatchlist().length);
+
+      // ドロワーメニューイベント
+      $("openDrawerBtn")?.addEventListener("click", openDrawer);
+      $("closeDrawerBtn")?.addEventListener("click", closeDrawer);
+      $("navDrawerBackdrop")?.addEventListener("click", function (e) { if (e.target === $("navDrawerBackdrop")) closeDrawer(); });
+      $("menuSearchBtn")?.addEventListener("click", function () { switchTab("search"); });
+      $("menuEtfBtn")?.addEventListener("click", function () { switchTab("etf"); });
+      $("menuScreeningBtn")?.addEventListener("click", function () { switchTab("screening"); });
+      $("menuWatchlistBtn")?.addEventListener("click", function () { switchTab("watchlist"); });
+      $("drawerSettingsBtn")?.addEventListener("click", openSettingsModal);
+      $("drawerInstallBtn")?.addEventListener("click", openInstallModal);
+      $("goToSearchFromEmptyBtn")?.addEventListener("click", function () { switchTab("screening"); });
 
       // ロック
       $("unlockForm")?.addEventListener("submit", function (e) {
         e.preventDefault();
-        if ($("unlockPassInput").value.trim() === getPass()) { try { sessionStorage.setItem(S_UNLOCK, "1"); } catch (x) {} hideLockScreen(); if (getGasUrl()) { syncWatchCloud(true); } }
+        if ($("unlockPassInput").value.trim() === getPass()) { try { sessionStorage.setItem(S_UNLOCK, "1"); } catch (x) {} hideLockScreen(); if (getGasUrl()) syncWatchCloud(true); }
         else { $("unlockErrorMsg").textContent = "合言葉が違います。"; $("unlockErrorMsg").classList.remove("hidden"); }
       });
       $("resetLockBtn")?.addEventListener("click", function () { if (confirm("端末の保存設定を消去してロック解除しますか？（シートデータは消えません）")) { sDel(K_GAS); sDel(K_PASS); sDel(K_LOCK); sDel(K_SHEET); sDel(K_WL); hideLockScreen(); openSettingsModal(); updateStatusUI(); } });
       $("manualLockBtn")?.addEventListener("click", function () { try { sessionStorage.removeItem(S_UNLOCK); } catch (e) {} showLockScreen(); });
       $("togglePassVisibleBtn")?.addEventListener("click", function () { const p = $("passcodeInput"); p.type = p.type === "password" ? "text" : "password"; $("togglePassVisibleBtn").textContent = p.type === "password" ? "表示" : "隠す"; });
 
-      // 4タブ
-      $("tabSearchBtn")?.addEventListener("click", function () { switchTab("search"); });
-      $("tabEtfBtn")?.addEventListener("click", function () { switchTab("etf"); });
-      $("tabScreeningBtn")?.addEventListener("click", function () { switchTab("screening"); });
-      $("tabWatchlistBtn")?.addEventListener("click", function () { switchTab("watchlist"); });
-      $("goToSearchFromEmptyBtn")?.addEventListener("click", function () { switchTab("screening"); });
-
-      // 個別株イベント
+      // 個別株
       $("searchForm")?.addEventListener("submit", function (e) { e.preventDefault(); const q = $("searchInput").value.trim(); if (q) handleStockSearch(q); });
       $("reanalyzeEarningsBtn")?.addEventListener("click", function () { if (currentStock) handleStockSearch(currentStock.code); });
       $("refreshLiveBtn")?.addEventListener("click", async function () {
@@ -1988,7 +1829,7 @@
       document.querySelectorAll(".preset-q-btn").forEach(function (b) { b.addEventListener("click", function () { submitStockQuestion(b.getAttribute("data-preset-q")); }); });
       $("qaForm")?.addEventListener("submit", function (e) { e.preventDefault(); const q = $("qaInput").value.trim(); if (q) { $("qaInput").value = ""; submitStockQuestion(q); } });
 
-      // ETFイベント
+      // ETF
       $("etfSearchForm")?.addEventListener("submit", function (e) { e.preventDefault(); const q = $("etfSearchInput").value.trim(); if (q) handleEtfSearch(q); });
       $("etfReanalyzeBtn")?.addEventListener("click", function () { if (currentEtf) handleEtfSearch(currentEtf.code); });
       $("etfRefreshLiveBtn")?.addEventListener("click", function () { refreshCurrentEtfLive(false); });
@@ -2001,7 +1842,7 @@
       document.querySelectorAll(".etf-preset-q-btn").forEach(function (b) { b.addEventListener("click", function () { submitEtfQuestion(b.getAttribute("data-etf-q")); }); });
       $("etfQaForm")?.addEventListener("submit", function (e) { e.preventDefault(); const q = $("etfQaInput").value.trim(); if (q) { $("etfQaInput").value = ""; submitEtfQuestion(q); } });
 
-      // スクリーニングイベント
+      // スクリーニング
       ["scrProgressiveCheck", "scrDoeCheck", "scrStreak10Check", "scrMaxPerSelect", "scrMaxInvestSelect", "scrSectorSelect", "scrSortSelect"].forEach(function (id) { $(id)?.addEventListener("change", renderScreeningResults); });
       $("scrMinYieldInput")?.addEventListener("input", renderScreeningResults);
       document.querySelectorAll(".scr-yield-chip").forEach(function (b) { b.addEventListener("click", function () { $("scrMinYieldInput").value = b.getAttribute("data-yield"); renderScreeningResults(); }); });
@@ -2038,7 +1879,7 @@
         }
       });
 
-      // 監視銘柄イベント
+      // 監視銘柄
       $("syncCloudNowBtn")?.addEventListener("click", function () { syncWatchCloud(false); });
       $("watchlistSortSelect")?.addEventListener("change", renderWatchlistView);
       $("refreshAllWatchlistBtn")?.addEventListener("click", refreshAllWatch);
@@ -2063,10 +1904,8 @@
       // モーダル・設定
       $("gasStatusBtn")?.addEventListener("click", openSettingsModal);
       $("bannerOpenSettingsBtn")?.addEventListener("click", openSettingsModal);
-      $("aiCardSettingsBtn")?.addEventListener("click", openSettingsModal);
       $("closeSettingsTopBtn")?.addEventListener("click", closeSettingsModal);
       $("closeSettingsBottomBtn")?.addEventListener("click", closeSettingsModal);
-      $("installGuideBtn")?.addEventListener("click", openInstallModal);
       $("closeInstallTopBtn")?.addEventListener("click", closeInstallModal);
       $("closeInstallBottomBtn")?.addEventListener("click", closeInstallModal);
       $("downloadIcon192Btn")?.addEventListener("click", function () { dlIcon(192, "icon-192.png"); });
